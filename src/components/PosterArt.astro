@@ -92,7 +92,6 @@ const fir = ([x, y, h]: number[]) =>
   <circle class="ring" cx="1000" cy="372" r="272" fill="var(--ring-2)"/>
   <circle class="ring" cx="1000" cy="372" r="214" fill="var(--ring-3)"/>
   <circle class="ring" cx="1000" cy="372" r="156" fill="var(--ring-4)"/>
-  <ellipse class="orbit" pathLength="1" cx="1000" cy="300" rx="330" ry="74" transform="rotate(-20 1000 300)" fill="none" stroke="var(--pale)" stroke-width="3"/>
   <g class="stars">
     {[...stars, ...faintStars].map(([x, y, r], i) => (
       <circle class:list={['star', { faint: i >= stars.length }]} cx={x} cy={y} r={r} fill={i % 9 === 4 ? 'var(--accent)' : 'var(--pale)'} style={twinkle(i)} />
@@ -153,17 +152,21 @@ const fir = ([x, y, h]: number[]) =>
     <path d="M430,612 C600,596 720,536 860,514 C930,503 1000,501 1040,504 C1072,508 1090,560 1116,612 Z" fill="var(--bank)"/>
     <path d="M1240,640 C1268,590 1284,512 1322,504 C1400,492 1560,484 2000,486 L2000,640 Z" fill="var(--bank)"/>
   </g>
-  <path class="ground" d="M-90,640 L-90,616 L300,585 L620,600 L900,566 L1090,582 L1180,604 L1440,598 L2000,590 L2000,640 Z" fill="var(--ground)"/>
   <g class="bigfoot">
-    <g transform="translate(979 485) scale(0.47)" fill="var(--night)">
-      <path d="M100,118 L105,115 L112,115 L119,115 L124,116 L131,121 L131,125 L137,131 L135,134 L141,141 L141,145 L146,152 L144,156 L146,164 L141,167 L142,175 L139,177 L138,182 L138,188 L143,191 L148,192 L153,194 L158,196 L156,199 L150,200 L143,201 L135,201 L128,201 L123,198 L122,193 L122,188 L122,183 L122,177 L120,174 L122,166 L118,165 L119,158 L113,160 L112,151 L104,155 L101,146 L95,144 L96,134 L92,132 L95,124 Z M118,56 L125,59 L128,63 L135,68 L136,71 L141,76 L141,80 L147,85 L147,88 L152,93 L152,97 L158,103 L160,106 L166,110 L167,113 L172,118 L172,122 L174,132 L166,128 L159,132 L157,122 L152,123 L150,115 L144,116 L141,107 L136,108 L133,100 L125,102 L126,92 L120,90 L121,78 L115,73 L116,63 Z M63,115 L71,115 L79,116 L87,118 L92,120 L98,126 L98,131 L102,139 L98,142 L100,152 L95,155 L95,165 L88,164 L86,172 L80,171 L76,178 L70,177 L65,180 L61,183 L57,186 L54,190 L56,195 L58,199 L54,201 L49,201 L45,197 L42,192 L39,187 L36,183 L30,182 L36,174 L39,173 L45,171 L48,169 L54,167 L56,164 L61,161 L61,159 L66,152 L61,152 L61,143 L56,142 L57,132 L53,130 L55,122 L55,117 Z M101,2 L107,3 L111,5 L115,9 L118,13 L121,17 L124,21 L124,25 L125,29 L128,34 L127,38 L125,42 L122,45 L118,48 L119,53 L125,58 L125,61 L131,68 L129,71 L134,78 L132,82 L136,91 L132,94 L134,103 L130,106 L130,115 L125,118 L128,128 L122,128 L120,138 L112,135 L107,142 L101,137 L95,143 L89,138 L82,142 L76,137 L69,144 L64,135 L56,137 L56,127 L52,125 L54,116 L51,113 L55,104 L53,100 L55,92 L50,90 L54,80 L51,76 L56,68 L55,63 L61,56 L63,51 L68,47 L69,44 L74,40 L74,36 L79,30 L79,25 L85,18 L85,15 L91,10 L92,7 Z"/>
-      <path d="M108,16 Q118,14 122,22 L121,28 Q126,34 122,42 Q114,46 109,38 Q104,26 108,16 Z" fill="var(--slate)"/>
-      <path d="M107,21 Q115,17 123,23" fill="none" stroke="var(--night)" stroke-width="5"/>
-      <path d="M117,26 h0.1" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
-      <path d="M113,38 Q118,40 123,37" fill="none" stroke="var(--night)" stroke-width="2.5"/>
-      <path d="M75,51 L82,52 L86,56 L91,60 L91,64 L95,71 L92,74 L94,84 L87,85 L86,95 L81,94 L80,102 L74,101 L73,109 L67,108 L65,117 L60,118 L59,129 L53,128 L54,137 L48,138 L49,147 L43,146 L40,155 L34,150 L28,150 L30,142 L27,139 L33,132 L31,129 L37,122 L37,117 L43,110 L44,105 L48,100 L48,97 L52,92 L49,90 L54,83 L53,80 L58,74 L58,71 L63,64 L64,60 L69,55 Z" stroke="var(--slate)" stroke-width="2.5"/>
+    <g transform="translate(973 482) scale(0.48)" fill="var(--night)">
+      <path d="M107,124 L113,122 L122,121 L130,120 L135,122 L141,128 L139,132 L143,142 L138,144 L142,152 L137,153 L139,161 L135,162 L136,171 L132,173 L133,181 L130,184 L134,188 L138,191 L142,194 L143,199 L137,200 L130,201 L122,201 L115,201 L110,200 L108,197 L108,192 L109,186 L105,183 L109,174 L106,171 L108,162 L104,160 L105,151 L101,149 L102,140 L96,139 L100,129 Z M96,150 L97,159 L92,160 L94,169 L91,172 L94,180 L91,184 L92,190 L92,195 L90,200 L85,201 L78,201 L70,201 L63,200 L58,199 L57,195 L61,191 L65,189 L69,185 L66,183 L69,175 L64,173 L66,164 L61,161 L63,153 L60,151 L62,144 L57,142 L61,132 L58,129 L65,122 L70,120 L78,121 L87,122 L93,124 L100,126 L100,131 L103,142 L98,142 Z M104,-6 L109,-2 L111,1 L116,7 L116,11 L121,17 L120,21 L126,30 L123,32 L127,40 L124,41 L130,44 L133,46 L140,49 L143,52 L148,57 L149,61 L155,68 L152,72 L156,81 L152,84 L154,94 L148,96 L149,105 L144,108 L144,117 L140,121 L142,130 L137,131 L137,141 L128,138 L123,145 L115,141 L107,147 L100,142 L93,146 L85,141 L77,147 L72,138 L65,142 L63,133 L59,132 L61,122 L56,120 L57,110 L53,107 L52,98 L46,97 L48,86 L44,83 L48,74 L45,70 L50,62 L51,59 L56,54 L59,50 L65,47 L69,45 L75,43 L74,41 L77,33 L75,31 L79,23 L78,19 L83,12 L83,8 L88,3 L88,-0 L95,-5 L99,-7 Z"/>
+      <path d="M138,50 L145,52 L147,55 L153,60 L154,64 L158,71 L158,76 L163,84 L160,86 L164,93 L161,96 L165,103 L163,105 L166,112 L164,116 L167,124 L165,128 L169,136 L165,138 L168,146 L164,147 L165,156 L159,156 L154,162 L151,153 L147,151 L149,143 L145,141 L148,132 L144,129 L147,121 L143,120 L145,112 L142,111 L143,103 L140,101 L141,94 L136,93 L137,82 L131,80 L133,70 L129,66 L133,58 L131,53 Z M66,74 L67,84 L61,86 L62,95 L58,99 L59,106 L56,108 L59,116 L54,116 L57,125 L52,126 L55,135 L51,138 L54,145 L51,147 L52,155 L46,156 L40,164 L38,153 L33,153 L35,143 L32,141 L35,133 L32,130 L35,122 L34,118 L37,109 L33,108 L38,100 L35,98 L39,91 L37,88 L41,81 L39,78 L44,70 L44,65 L49,59 L50,55 L57,51 L62,49 L66,51 L70,58 L67,61 L70,68 Z" stroke="var(--slate)" stroke-width="2.5"/>
+      <path d="M100,16 Q112,14 115,25 L114,35 Q117,46 109,53 Q100,58 91,53 Q83,46 86,35 L85,25 Q88,14 100,16 Z" fill="var(--slate)"/>
+      <path d="M84,25 Q92,21 100,26 Q108,21 116,25" fill="none" stroke="var(--night)" stroke-width="6"/>
+      <path d="M97,40 h0.1 M103,40 h0.1" stroke="var(--night)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M92,48 Q100,46 108,48" fill="none" stroke="var(--night)" stroke-width="2.5"/>
+      <g class="eyes" fill="var(--accent)">
+        <circle cx="92.5" cy="32" r="4.6"/>
+        <circle cx="107.5" cy="32" r="4.6"/>
+      </g>
     </g>
   </g>
+  <path class="ground" d="M-90,640 L-90,616 L300,585 L620,600 L900,566 L1090,582 L1180,604 L1440,598 L2000,590 L2000,640 Z" fill="var(--ground)"/>
   <g class="camp">
     <path d="M722,535 L674,598 M954,530 L990,576" stroke="var(--pale)" stroke-width="1.5"/>
     <path d="M722,535 L790,530 L818,582 L754,592 Z" fill="var(--moss)"/>
@@ -214,6 +217,12 @@ const fir = ([x, y, h]: number[]) =>
     }
   }
 
+  .eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 4.8s linear infinite;
+  }
+
   .flame {
     transform-box: fill-box;
     transform-origin: 50% 100%;
@@ -227,6 +236,7 @@ const fir = ([x, y, h]: number[]) =>
   @media (prefers-reduced-motion: reduce) {
     .flow,
     .flame,
+    .eyes,
     .star {
       animation: none;
     }
@@ -239,6 +249,24 @@ const fir = ([x, y, h]: number[]) =>
     to {
       opacity: 0.2;
       transform: scale(0.7);
+    }
+  }
+
+  /* A long stare, one blink, then a quick double blink. */
+  @keyframes blink {
+    0%,
+    43%,
+    47%,
+    86%,
+    90%,
+    94%,
+    100% {
+      transform: none;
+    }
+    45%,
+    88%,
+    92% {
+      transform: scaleY(0.08);
     }
   }
 
@@ -324,13 +352,9 @@ const fir = ([x, y, h]: number[]) =>
     animation: appear 0.3s linear 2.5s both;
   }
 
-  :global([data-intro]) .orbit {
-    stroke-dasharray: 1;
-    animation: draw 1s ease-in-out 1.6s both;
-  }
-
   :global([data-intro]) .bigfoot {
-    animation: stroll 1.1s linear 1.9s both;
+    animation: rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) 2.1s both;
+    --from: 120px;
   }
 
   :global([data-intro]) .stars {
@@ -361,25 +385,6 @@ const fir = ([x, y, h]: number[]) =>
   @keyframes appear {
     from {
       opacity: 0;
-    }
-  }
-
-  @keyframes stroll {
-    from {
-      opacity: 0;
-      transform: translate(-74px, 6px);
-    }
-    12% {
-      opacity: 1;
-    }
-    25% {
-      transform: translate(-52px, 1px);
-    }
-    50% {
-      transform: translate(-30px, 4px);
-    }
-    75% {
-      transform: translate(-14px, 1px);
     }
   }
 </style>
