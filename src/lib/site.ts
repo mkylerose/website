@@ -9,10 +9,10 @@ export const SITE = {
 };
 
 export const SOCIAL = [
-  { label: 'bluesky', href: 'https://bsky.app/profile/kylerose.me' },
-  { label: 'linkedin', href: 'https://www.linkedin.com/in/mkylerose/' },
-  { label: 'github', href: 'https://github.com/mkylerose' },
-  { label: 'rss', href: '/index.xml' },
+  { label: 'Bluesky', href: 'https://bsky.app/profile/kylerose.me' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/mkylerose/' },
+  { label: 'GitHub', href: 'https://github.com/mkylerose' },
+  { label: 'RSS', href: '/index.xml' },
 ];
 
 export const BLOG_CATEGORIES = [
@@ -27,7 +27,7 @@ export const photoFiles = import.meta.glob<{ default: ImageMetadata }>(
   { eager: true }
 );
 
-// The menu points at the photography site until there are photos in this repo.
+// Photos joins the menu once there are photos in this repo.
 export const hasPhotos = Object.keys(photoFiles).length > 0;
 
 // Projects joins the menu once one is published.
@@ -38,12 +38,13 @@ const projectFiles = import.meta.glob<{ frontmatter: { draft?: boolean } }>(
 export const hasProjects = Object.values(projectFiles).some((p) => !p.frontmatter.draft);
 
 export const NAV = [
-  { href: '/about/', label: 'about' },
-  { href: '/posts/', label: 'blog' },
-  ...(hasProjects ? [{ href: '/projects/', label: 'projects' }] : []),
-  { href: hasPhotos ? '/photos/' : 'https://photography.kylerose.me', label: 'photos' },
+  { href: '/posts/', label: 'Blog' },
+  ...(hasProjects ? [{ href: '/projects/', label: 'Projects' }] : []),
+  ...(hasPhotos ? [{ href: '/photos/', label: 'Photos' }] : []),
+  { href: '/about/', label: 'About' },
 ];
 
 // Dates are written without a time, so read them back in UTC. Local time would
 // show the previous day anywhere west of Greenwich.
-export const formatDate = (d: Date, sep = '.') => d.toISOString().slice(0, 10).replaceAll('-', sep);
+export const formatDate = (d: Date) =>
+  d.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });

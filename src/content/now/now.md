@@ -1,7 +1,7 @@
 ---
 ---
 
-- Currently Playing: Oxygen Not Included
-- Currently Watching: Mr. Robot
-- Currently Reading: The World Without Us
-- Currently Listening To: Modest Mouse
+- Playing: Oxygen Not Included
+- Watching: Mr. Robot
+- Reading: The World Without Us
+- Listening to: Modest Mouse

@@ -23,13 +23,13 @@ const projects = defineCollection({
     name: z.string(),
     category: z.string(),
     blurb: z.string().default(''),
-    link: z.string().default(''),
+    link: z.union([z.url(), z.literal('')]).default(''),
     order: z.number().default(99),
     draft: z.boolean().default(false),
   }),
 });
 
-// One file, one bullet per ticker line on the home page.
+// One file, one "Label: thing" bullet per line under Currently on the home page.
 const now = defineCollection({
   loader: glob({ base: './src/content/now', pattern: '**/*.md' }),
   schema: z.looseObject({}),

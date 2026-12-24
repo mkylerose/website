@@ -31,12 +31,12 @@ draft: true                   # remove when it's ready
 ```
 
 **Project:** `src/content/projects/my-app.md`. Type any category. A new one gets
-its own filter. Projects joins the menu once there is one to show.
+its own color panel. Projects joins the menu once there is one to show.
 
 ```yaml
 ---
 name: My App
-category: iOS
+category: Personal            # or School, or anything else
 blurb: "One line on what it does."
 link: https://example.com     # optional
 order: 1                      # lowest first
@@ -44,14 +44,17 @@ order: 1                      # lowest first
 ```
 
 **Photos:** drop images into `src/assets/photos/<Category>/`. The folder is the
-category and the filename is the caption. The menu links to
-photography.kylerose.me until the first photo is added, then switches to
-`/photos/` by itself.
+category and the filename is the caption. Photos joins the menu, and the home
+page, once the first one is added.
 
 This repository is public, so strip location data from originals before adding
 them. The copies on the site have it removed, but the files here would not.
 
 **About:** the text is `src/content/about.md` and the photo is `src/assets/kyle.jpg`.
 
-**Home page:** the "currently" lines are `src/content/now/now.md`. The one-liner,
+**Home page:** the lines under Currently are `src/content/now/now.md`. The one-liner,
 menu, social links and analytics ID are in `src/lib/site.ts`.
+
+**Look:** colors and fonts are at the top of `src/styles/global.css`. The poster
+drawing and its opening animation are `src/components/PosterArt.astro`. The
+opening plays on a first visit. Add `?intro` to the address to see it again.

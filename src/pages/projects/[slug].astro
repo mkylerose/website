@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import TypedCommand from '../../components/TypedCommand.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects', ({ data }) => !data.draft);
@@ -10,106 +9,41 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const isUrl = /^(https?:\/\/|mailto:|\/)/i.test(project.data.link.trim());
 ---
 
-<Base title={`${project.data.name} — Kyle Rose`} description={project.data.blurb} header>
-  <main class="shell">
-    <TypedCommand command={`cat ~/projects/${project.id}.md`} />
-
-    <p class="rowmeta">
-      <span>PROJECT</span>
-      <span class="tag">{project.data.category}</span>
-    </p>
-    <h1>{project.data.name}</h1>
-    <p class="blurb">{project.data.blurb}</p>
-    {
-      project.data.link && (
-        <p class="link">
-          {
-            isUrl ? (
-              <a href={project.data.link} target="_blank" rel="noopener">
-                &gt; {project.data.link}
-              </a>
-            ) : (
-              <span>&gt; {project.data.link}</span>
-            )
-          }
-        </p>
-      )
-    }
-
-    <hr>
-
-    <article class="prose">
-      <Content />
-    </article>
-
-    <p class="foot">
-      <span>[eof]</span>
-      <a href="/projects/">&gt; cd <span class="tilde">~</span>/projects</a>
-    </p>
-  </main>
+<Base title={`${project.data.name} — Kyle Rose`} description={project.data.blurb}>
+  <h1>{project.data.name}</h1>
+  <p class="date">{project.data.category}</p>
+  {project.data.blurb && <p class="blurb">{project.data.blurb}</p>}
+  {project.data.link && <p><a href={project.data.link}>Visit {project.data.name}</a></p>}
+  <article class="prose">
+    <Content />
+  </article>
+  <p class="back"><a href="/projects/">All projects</a></p>
 </Base>
 
 <style>
-  .rowmeta {
-    display: flex;
-    gap: var(--sp-3);
-    align-items: baseline;
-    flex-wrap: wrap;
-    margin: 26px 0 0;
-    font-size: 16px;
-    letter-spacing: 1.5px;
-    color: var(--rp-muted);
+  h1 {
+    font-size: clamp(34px, 4.6vw, 56px);
+    line-height: 1.12;
   }
 
-  h1 {
-    margin: var(--sp-2) 0 0;
-    font-size: clamp(30px, 8vw, 42px);
-    font-weight: 400;
-    line-height: 1.15;
-    color: var(--accent);
-    letter-spacing: 1px;
-    text-wrap: pretty;
+  .date {
+    margin-top: 14px;
   }
 
   .blurb {
-    margin: 12px 0 0;
-    font-size: 22px;
-    line-height: 1.5;
-    color: var(--rp-subtle);
-    text-wrap: pretty;
+    max-width: 32em;
+    font-size: 24px;
+    line-height: 1.45;
   }
 
-  .link {
-    margin: var(--sp-3) 0 0;
-    font-size: 19px;
-    letter-spacing: 1px;
-    color: var(--rp-muted);
+  .prose {
+    margin-top: 44px;
   }
 
-  hr {
-    margin: 28px 0 32px;
-    border: 0;
-    border-top: var(--rule);
-  }
-
-  .foot {
-    display: flex;
-    gap: var(--sp-5);
-    align-items: baseline;
-    flex-wrap: wrap;
-    margin-top: 40px;
-    padding-top: 16px;
-    border-top: var(--rule);
-    font-size: 16px;
-    letter-spacing: 1.5px;
-    color: var(--rp-muted);
-  }
-
-  .foot a {
-    color: var(--signal-phosphor);
-    white-space: nowrap;
+  .back {
+    margin: 56px 0 0;
+    font-weight: 500;
   }
 </style>

@@ -1,98 +1,51 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import TypedCommand from '../../components/TypedCommand.astro';
-import PageNav from '../../components/PageNav.astro';
 import FilterTabs from '../../components/FilterTabs.astro';
+import { getPosts } from '../../lib/content';
 import { BLOG_CATEGORIES, formatDate } from '../../lib/site';
 
-const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
-
+const posts = await getPosts();
 ---
 
-<Base title="Blog — Kyle Rose" description="Writing on security research, human-computer interaction, and everything else.">
-  <main class="shell centered">
-    <TypedCommand command="ls ~/blog" />
-    <h1><span class="tilde">~</span>/blog</h1>
-    <p class="meta" data-count data-noun="post" data-noun-plural="posts">
-      {posts.length} {posts.length === 1 ? 'post' : 'posts'}
-    </p>
-    <PageNav />
-    <FilterTabs categories={[...BLOG_CATEGORIES]} />
-
-    <div class="rows left">
-      {
-        posts.map((post) => (
-          <a class="row" href={`/posts/${post.id}/`} data-category={post.data.category}>
-            <span class="rowmeta">
-              <span>{formatDate(post.data.date)}</span>
-              <span class="tag">{post.data.category}</span>
-            </span>
-            <span class="title">{post.data.title}</span>
-            {post.data.description && <span class="excerpt">{post.data.description}</span>}
-          </a>
-        ))
-      }
-      <p class="empty" data-empty hidden>&gt; nothing here yet</p>
-      <p class="eof">[eof]<span class="cursor"></span></p>
-    </div>
-  </main>
+<Base
+  title="Blog — Kyle Rose"
+  description="Writing on security research, human-computer interaction, and everything else."
+  banner="Blog"
+>
+  <FilterTabs categories={[...BLOG_CATEGORIES]} />
+  {
+    posts.map((post) => (
+      <article data-category={post.data.category}>
+        <h2><a href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
+        {post.data.description && <p>{post.data.description}</p>}
+        <p class="date">
+          {formatDate(post.data.date)} in {post.data.category}
+        </p>
+      </article>
+    ))
+  }
+  <p class="empty" data-empty hidden>No posts in this category yet.</p>
 </Base>
 
 <style>
-  h1 {
-    margin: 10px 0 0;
-    font-size: clamp(34px, 9vw, 46px);
-    font-weight: 400;
-    line-height: 1;
-    color: var(--accent);
-    letter-spacing: 2px;
-    text-shadow: 0 0 16px var(--accent-glow-soft);
+  article + article {
+    margin-top: 44px;
   }
 
-  .meta {
-    margin: var(--sp-3) 0 0;
+  h2 {
+    font-size: clamp(24px, 2.6vw, 32px);
   }
 
-  .rows {
-    display: flex;
-    flex-direction: column;
+  h2 a {
+    text-decoration: none;
   }
 
-  .row {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-1);
-    padding: 16px 8px;
-    border-top: var(--rule);
-    color: inherit;
+  h2 a:hover {
+    text-decoration: underline;
   }
 
-  .row:hover {
-    background: rgba(38, 35, 58, 0.55);
-  }
-
-  .rowmeta {
-    display: flex;
-    gap: var(--sp-3);
-    align-items: baseline;
-    flex-wrap: wrap;
-    font-size: 16px;
-    letter-spacing: 1.5px;
-    color: var(--rp-muted);
-  }
-
-  .title {
-    font-size: clamp(23px, 6vw, 27px);
-    line-height: 1.15;
-    color: var(--signal-phosphor);
-  }
-
-  .excerpt {
-    font-size: 19px;
-    color: var(--rp-subtle);
-    text-wrap: pretty;
+  p {
+    max-width: 34em;
+    margin: 8px 0 0;
   }
 </style>

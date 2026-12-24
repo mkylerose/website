@@ -1,0 +1,244 @@
+---
+// The poster scene: ringed planet, mountain, St. Johns Bridge, satellite, base
+// camp. Plain vector shapes, so it stays sharp at any size. The page using it
+// sets the size. The scene builds itself while <html> carries
+// data-intro (see Base.astro). Without that attribute it is simply finished.
+interface Props {
+  viewBox?: string;
+  class?: string;
+}
+const { viewBox = '-80 0 1440 640', class: className } = Astro.props;
+
+// Bridge geometry: two towers, a main cable with a quadratic sag, and hangers.
+const [left, right] = [1118, 1272];
+const [saddle, deck, dip] = [396, 506, 488];
+const cableY = (x: number) => {
+  const t = (x - left) / (right - left);
+  return dip + (saddle - dip) * (2 * t - 1) ** 2;
+};
+const hangers = Array.from({ length: 11 }, (_, i) => left + ((i + 1) * (right - left)) / 12);
+const sideHangers = [1, 2, 3, 4].flatMap((i) => {
+  const y = saddle + (deck - saddle) * (1 - (1 - i / 5) ** 1.4);
+  return [`M${left - i * 17},${y} V${deck}`, `M${right + i * 17},${y} V${deck}`];
+});
+// One row of short ripples. It repeats every 120, so sliding it by 120 loops.
+const ripple = (y: number, shift: number) =>
+  Array.from({ length: 13 }, (_, i) => `M${760 + shift + i * 120},${y} q14,-6 28,0 t28,0`).join(' ');
+const piers = Array.from({ length: 14 }, (_, i) => 1358 + i * 46);
+---
+
+<svg class={className} viewBox={viewBox} preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+  <circle class="ring" cx="1000" cy="372" r="330" fill="var(--ring-1)"/>
+  <circle class="ring" cx="1000" cy="372" r="272" fill="var(--ring-2)"/>
+  <circle class="ring" cx="1000" cy="372" r="214" fill="var(--ring-3)"/>
+  <circle class="ring" cx="1000" cy="372" r="156" fill="var(--ring-4)"/>
+  <ellipse class="orbit" pathLength="1" cx="1000" cy="300" rx="330" ry="74" transform="rotate(-20 1000 300)" fill="none" stroke="var(--pale)" stroke-width="3"/>
+  <g class="satellite">
+    <g transform="translate(1310 187)">
+      <path d="M0,0 L-62,34 M0,0 L-66,8 M0,0 L-40,54" stroke="var(--pale)" stroke-width="3"/>
+      <circle r="17" fill="var(--pale)"/>
+      <path d="M0,-17 A17,17 0 0 1 0,17 Z" fill="var(--leaf)"/>
+    </g>
+  </g>
+  <g class="stars">
+    <path d="M720,60 Q720,90 738,90 Q720,90 720,120 Q720,90 702,90 Q720,90 720,60 Z" fill="var(--pale)"/>
+    <path d="M1290,48 Q1290,70 1303,70 Q1290,70 1290,92 Q1290,70 1277,70 Q1290,70 1290,48 Z" fill="var(--accent)"/>
+    <path d="M1230,30 Q1230,40 1236,40 Q1230,40 1230,50 Q1230,40 1224,40 Q1230,40 1230,30 Z" fill="var(--pale)"/>
+    <path d="M790,42 Q790,56 798,56 Q790,56 790,70 Q790,56 782,56 Q790,56 790,42 Z" fill="var(--leaf)"/>
+  </g>
+  {/* Mt. Hood from Portland: sharp summit, Illumination Rock on the south side */}
+  <g class="mountain">
+    <path d="M540,570 L700,508 L800,442 L880,362 L938,284 L974,224 L992,198 L1012,188 L1025,197 L1046,234 L1070,266 L1084,258 L1098,284 L1140,332 L1210,392 L1300,446 L1420,508 L1580,570 Z" fill="var(--rock)"/>
+    <path d="M1012,188 L1025,197 L1046,234 L1070,266 L1084,258 L1098,284 L1140,332 L1210,392 L1300,446 L1420,508 L1580,570 L1030,570 L1052,490 L1012,424 L1034,352 L1006,292 L1020,240 Z" fill="var(--rock-shade)"/>
+    <path d="M1012,188 L992,198 L974,224 L938,284 L880,362 L836,406 L878,392 L888,432 L920,378 L938,448 L966,386 L986,456 L1012,424 L1034,352 L1006,292 L1020,240 Z" fill="var(--snow)"/>
+    <path d="M1012,188 L1025,197 L1046,234 L1070,266 L1084,258 L1098,284 L1140,332 L1186,372 L1152,364 L1148,414 L1114,352 L1094,424 L1068,362 L1046,432 L1034,352 L1006,292 L1020,240 Z" fill="var(--snow-shade)"/>
+    <path d="M968,262 L944,340 L966,312 L960,356 L984,300 Z M1000,222 L990,274 L1004,254 Z" fill="var(--rock)"/>
+    <path d="M1070,266 L1084,258 L1098,284 L1090,316 L1080,290 Z M1050,268 L1066,330 L1046,304 Z" fill="var(--rock-shade)"/>
+  </g>
+  <path class="hills" d="M380,640 L560,520 L700,560 L860,480 L1040,548 L1160,566 L1440,540 L2000,500 L2000,640 Z" fill="var(--hills)"/>
+  <clipPath id="river">
+    <path d="M860,640 L960,552 L2000,546 L2000,640 Z"/>
+  </clipPath>
+  <g class="river" clip-path="url(#river)">
+    <path d="M860,546 H2000 V640 H860 Z" fill="var(--river)"/>
+    {[0, 1, 2, 3].map((row) => <path class="flow" d={ripple(560 + row * 12, row * 45)} style={`--pace: ${7 - row}s`} />)}
+  </g>
+  <g class="tower">
+    {[left, right].map((x) => (
+      <path
+        transform={`translate(${x} 366)`}
+        fill="var(--bridge)"
+        fill-rule="evenodd"
+        d="M-15,0 L-11,24 H-19 Z M15,0 L19,24 H11 Z M-20,24 H-10 V32 H10 V24 H20 L24,215 H-24 Z M-8,78 V54 Q-7,44 0,37 Q7,44 8,54 V78 Z M-9,134 V106 Q-8,94 0,86 Q8,94 9,106 V134 Z M-14,215 V176 Q-12,160 0,150 Q12,160 14,176 V215 Z"
+      />
+    ))}
+  </g>
+  <g class="deck" fill="var(--bridge)">
+    <path d="M1030,502 H2000 V512 H1030 Z"/>
+    {piers.map((x) => <path d={`M${x - 23},580 V508 H${x + 23} V580 H${x + 18} V546 Q${x + 16},528 ${x},518 Q${x - 16},528 ${x - 18},546 V580 Z`} />)}
+  </g>
+  <path class="hangers" d={[...hangers.map((x) => `M${x},${cableY(x)} V${deck}`), ...sideHangers].join(' ')} stroke="var(--bridge)" stroke-width="1.5"/>
+  <path
+    class="cable"
+    pathLength="1"
+    d={`M${left - 85},${deck} Q${left - 38},${deck - 28} ${left},${saddle} Q${(left + right) / 2},${2 * dip - saddle} ${right},${saddle} Q${right + 38},${deck - 28} ${right + 85},${deck}`}
+    fill="none"
+    stroke="var(--bridge)"
+    stroke-width="4"
+    stroke-linejoin="round"
+  />
+  <path class="ground" d="M-90,640 L-90,616 L300,585 L620,600 L900,566 L1090,582 L1180,604 L1440,598 L2000,590 L2000,640 Z" fill="var(--ground)"/>
+  <g class="camp">
+    <g transform="translate(-240 0)">
+    <path d="M1010,582 a46,46 0 0 1 92,0 Z" fill="var(--leaf)"/>
+    <path d="M1032,582 a24,40 0 0 1 48,0 M1056,536 V582" fill="none" stroke="var(--ground)" stroke-width="3"/>
+    <path d="M1108,584 a26,26 0 0 1 52,0 Z" fill="var(--accent)"/>
+    </g>
+  </g>
+</svg>
+
+<style>
+  svg {
+    position: absolute;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .ring,
+  .stars path {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .flow {
+    fill: none;
+    stroke: var(--pale);
+    stroke-width: 2;
+    stroke-linecap: round;
+    animation: flow var(--pace) linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flow {
+      animation: none;
+    }
+  }
+
+  @keyframes flow {
+    to {
+      transform: translateX(-120px);
+    }
+  }
+
+  /* The opening, about three seconds. Everything animates from hidden to the
+     finished drawing, so ending early just shows the finished drawing. */
+  :global([data-intro]) .ground {
+    animation: rise 0.5s ease-out both;
+    --from: 90px;
+  }
+
+  :global([data-intro]) .ring {
+    animation: grow 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.12) 0.1s both;
+  }
+
+  :global([data-intro]) .ring:nth-child(2) {
+    animation-delay: 0.22s;
+  }
+
+  :global([data-intro]) .ring:nth-child(3) {
+    animation-delay: 0.34s;
+  }
+
+  :global([data-intro]) .ring:nth-child(4) {
+    animation-delay: 0.46s;
+  }
+
+  :global([data-intro]) .mountain {
+    animation: rise 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.6s both;
+    --from: 480px;
+  }
+
+  :global([data-intro]) .hills {
+    animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s both;
+    --from: 170px;
+  }
+
+  :global([data-intro]) .river {
+    animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.7s both;
+    --from: 120px;
+  }
+
+  :global([data-intro]) .camp {
+    animation: rise 0.5s ease-out 1.5s both;
+    --from: 130px;
+  }
+
+  :global([data-intro]) .tower {
+    animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 1.3s both;
+    --from: 290px;
+  }
+
+  :global([data-intro]) .deck {
+    animation: rise 0.5s ease-out 1.6s both;
+    --from: 150px;
+  }
+
+  :global([data-intro]) .cable {
+    stroke-dasharray: 1;
+    animation: draw 0.7s ease-in-out 2s both;
+  }
+
+  :global([data-intro]) .hangers {
+    animation: appear 0.3s linear 2.5s both;
+  }
+
+  :global([data-intro]) .orbit {
+    stroke-dasharray: 1;
+    animation: draw 1s ease-in-out 1.6s both;
+  }
+
+  :global([data-intro]) .satellite {
+    animation: arrive 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 1.9s both;
+  }
+
+  :global([data-intro]) .stars path {
+    animation: grow 0.4s ease-out 2.2s both;
+  }
+
+  :global([data-intro]) .stars path:nth-child(even) {
+    animation-delay: 2.45s;
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(var(--from));
+    }
+  }
+
+  @keyframes grow {
+    from {
+      transform: scale(0);
+    }
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes arrive {
+    from {
+      transform: translate(260px, -240px);
+    }
+  }
+</style>

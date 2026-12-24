@@ -1,42 +1,25 @@
 ---
 import { SOCIAL } from '../lib/site';
-const year = new Date().getFullYear();
 ---
 
 <footer>
   <nav aria-label="Elsewhere">
     {SOCIAL.map((s) => <a href={s.href}>{s.label}</a>)}
   </nav>
-  <p>KYLE ROSE &mdash; {year}<span class="cursor"></span></p>
 </footer>
 
 <style>
   footer {
-    margin-top: auto;
-    border-top: 1px solid rgba(64, 61, 82, 0.8);
-    padding: 14px var(--gutter) 20px;
-    text-align: center;
-    font-size: 16px;
-    letter-spacing: 1.5px;
-    color: var(--rp-muted);
+    padding: 84px 0 56px;
   }
 
   nav {
     display: flex;
-    justify-content: center;
     flex-wrap: wrap;
-    gap: 0 var(--sp-5);
+    gap: 0 32px;
   }
 
-  nav a {
+  a {
     padding: 8px 0;
-  }
-
-  p {
-    margin: 4px 0 0;
-  }
-
-  .cursor {
-    margin-left: var(--sp-2);
   }
 </style>

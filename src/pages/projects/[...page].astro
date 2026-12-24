@@ -1,126 +1,18 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import TypedCommand from '../../components/TypedCommand.astro';
-import PageNav from '../../components/PageNav.astro';
 import FilterTabs from '../../components/FilterTabs.astro';
+import ProjectPanel from '../../components/ProjectPanel.astro';
+import { getProjectGroups } from '../../lib/content';
 import { hasProjects } from '../../lib/site';
 
 export const getStaticPaths = () => (hasProjects ? [{ params: { page: undefined } }] : []);
 
-const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
-  (a, b) => a.data.order - b.data.order
-);
-
-const categories = [...new Set(projects.map((p) => p.data.category))];
-const isUrl = (v: string) => /^(https?:\/\/|mailto:|\/)/i.test(v.trim());
+const groups = await getProjectGroups();
 ---
 
-<Base title="Projects — Kyle Rose" description="Things Kyle Rose has built.">
-  <main class="shell centered">
-    <TypedCommand command="ls ~/projects" />
-    <h1><span class="tilde">~</span>/projects</h1>
-    <p class="meta" data-count data-noun="project" data-noun-plural="projects">
-      {projects.length} {projects.length === 1 ? 'project' : 'projects'}
-    </p>
-    <PageNav />
-    <FilterTabs categories={categories} />
-
-    <div class="rows left">
-      {
-        projects.map((project, i) => (
-          <a class="row" href={`/projects/${project.id}/`} data-category={project.data.category}>
-            <span class="head">
-              <span class="idx">PROJECT / {String(i + 1).padStart(2, '0')}</span>
-              <span class="name">{project.data.name}</span>
-              <span class="dots" aria-hidden="true"></span>
-              <span class="tag">{project.data.category}</span>
-            </span>
-            <span class="blurb">{project.data.blurb}</span>
-            {
-              project.data.link && (
-                <span class="link">&gt; {isUrl(project.data.link) ? project.data.link : 'link pending'}</span>
-              )
-            }
-          </a>
-        ))
-      }
-      <p class="eof">[eof]<span class="cursor"></span></p>
-    </div>
-  </main>
+<Base title="Projects — Kyle Rose" description="Things Kyle Rose has built." banner="Projects">
+  {groups.length > 1 && <FilterTabs categories={groups.map((g) => g.category)} />}
+  <div class="panels">
+    {groups.map((g) => <ProjectPanel {...g} heading="h2" />)}
+  </div>
 </Base>
-
-<style>
-  h1 {
-    margin: 10px 0 0;
-    font-size: clamp(34px, 9vw, 46px);
-    font-weight: 400;
-    line-height: 1;
-    color: var(--accent);
-    letter-spacing: 2px;
-    text-shadow: 0 0 16px var(--accent-glow-soft);
-  }
-
-  .meta {
-    margin: var(--sp-3) 0 0;
-  }
-
-  .rows {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .row {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: var(--sp-4) 8px;
-    border-top: var(--rule);
-    color: inherit;
-  }
-
-  .row:hover {
-    background: rgba(38, 35, 58, 0.55);
-  }
-
-  .head {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .idx {
-    font-size: 16px;
-    letter-spacing: 1.5px;
-    color: var(--rp-muted);
-    white-space: nowrap;
-  }
-
-  .name {
-    font-size: clamp(23px, 6vw, 27px);
-    line-height: 1.1;
-    color: var(--signal-phosphor);
-    white-space: nowrap;
-  }
-
-  .dots {
-    flex: 1 1 20px;
-    border-bottom: 1px dotted rgba(110, 106, 134, 0.6);
-    transform: translateY(-7px);
-  }
-
-  .blurb {
-    max-width: 58ch;
-    margin-top: var(--sp-1);
-    font-size: 19px;
-    color: var(--rp-subtle);
-    text-wrap: pretty;
-  }
-
-  .link {
-    font-size: 16px;
-    letter-spacing: 1px;
-    color: var(--rp-muted);
-  }
-</style>

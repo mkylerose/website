@@ -1,18 +1,18 @@
 ---
-// Category tabs. Every row renders in the HTML; the tabs filter client-side,
-// so with JS off you simply see everything.
+// Category filters. Every row renders in the HTML and the buttons filter in the
+// browser, so with JS off you simply see everything.
 interface Props {
   categories: string[];
 }
 const { categories } = Astro.props;
 ---
 
-<div class="tabs" data-tabs>
-  <button type="button" class="on" data-cat="" aria-pressed="true">--latest</button>
+<div class="tabs" data-tabs role="group" aria-label="Filter by category">
+  <button type="button" data-cat="" aria-pressed="true">Latest</button>
   {
     categories.map((c) => (
       <button type="button" data-cat={c} aria-pressed="false">
-        --{c.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
+        {c}
       </button>
     ))
   }
@@ -21,30 +21,32 @@ const { categories } = Astro.props;
 <style>
   .tabs {
     display: flex;
-    gap: var(--sp-4);
     flex-wrap: wrap;
-    margin: 34px 0 30px;
-    text-align: left;
+    gap: 10px;
+    margin-bottom: 40px;
   }
 
   button {
     appearance: none;
+    min-height: 44px;
+    padding: 8px 18px;
+    border: 2px solid var(--night);
+    border-radius: 0;
     background: none;
-    border: 0;
-    padding: 6px 0;
-    font-family: var(--signal-font);
-    font-size: 16px;
-    letter-spacing: 1.5px;
-    color: var(--signal-phosphor-dim);
+    color: var(--night);
+    font: inherit;
+    font-size: 18px;
+    font-weight: 500;
     cursor: pointer;
   }
 
-  button.on {
-    color: var(--signal-phosphor);
+  button:hover {
+    background: var(--leaf-soft);
   }
 
-  button:hover {
-    color: var(--rp-iris);
+  button[aria-pressed='true'] {
+    background: var(--night);
+    color: var(--pale);
   }
 </style>
 
@@ -53,26 +55,19 @@ const { categories } = Astro.props;
   if (tabs) {
     const buttons = [...tabs.querySelectorAll<HTMLButtonElement>('button')];
     const items = [...document.querySelectorAll<HTMLElement>('[data-category]')];
-    const count = document.querySelector<HTMLElement>('[data-count]');
-    const noun = count?.dataset.noun || 'entry';
-    const nounPlural = count?.dataset.nounPlural || 'entries';
     const empty = document.querySelector<HTMLElement>('[data-empty]');
 
     tabs.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest('button');
       if (!btn) return;
       const cat = btn.dataset.cat || '';
-      buttons.forEach((b) => {
-        b.classList.toggle('on', b === btn);
-        b.setAttribute('aria-pressed', String(b === btn));
-      });
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       let shown = 0;
       items.forEach((el) => {
         const match = !cat || el.dataset.category === cat;
         el.hidden = !match;
         if (match) shown++;
       });
-      if (count) count.textContent = shown + ' ' + (shown === 1 ? noun : nounPlural);
       if (empty) empty.hidden = shown > 0;
     });
   }

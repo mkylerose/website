@@ -1,23 +1,24 @@
 ---
-import '@fontsource/vt323';
-import '@fontsource-variable/ibm-plex-sans';
+import '@fontsource/bowlby-one';
+import '@fontsource-variable/jost';
 import '../styles/global.css';
-import CrtChrome from '../components/CrtChrome.astro';
-import SiteHeader from '../components/SiteHeader.astro';
+import SiteNav from '../components/SiteNav.astro';
+import PosterArt from '../components/PosterArt.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../lib/site';
 
 interface Props {
   title: string;
   description?: string;
-  /** Article pages get the sticky top bar; index pages use centered nav. */
-  header?: boolean;
+  /** Large heading printed on the poster strip. Articles leave it out. */
+  banner?: string;
   article?: boolean;
 }
 
-const { title, header = false, article = false } = Astro.props;
+const { title, banner, article = false } = Astro.props;
 const description = Astro.props.description || SITE.description;
 const preview = new URL('/og.png', Astro.site).href;
+const home = Astro.url.pathname === '/';
 ---
 
 <!doctype html>
@@ -28,8 +29,7 @@ const preview = new URL('/og.png', Astro.site).href;
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={SITE.name} />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#191724" />
+    <meta name="theme-color" content="#36415a" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
@@ -40,6 +40,32 @@ const preview = new URL('/og.png', Astro.site).href;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/index.xml" />
+    {
+      home && (
+        <script is:inline>
+          // The poster builds itself on a first visit. Any click, key or scroll
+          // finishes it. Add ?intro to the address to play it again.
+          (() => {
+            const again = location.search.includes('intro');
+            let seen = true;
+            try {
+              seen = localStorage.getItem('intro') === 'seen';
+              localStorage.setItem('intro', 'seen');
+            } catch {}
+            if ((seen && !again) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const root = document.documentElement;
+            const events = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+            const finish = () => {
+              root.removeAttribute('data-intro');
+              events.forEach((e) => removeEventListener(e, finish));
+            };
+            root.setAttribute('data-intro', '');
+            events.forEach((e) => addEventListener(e, finish, { passive: true }));
+            addEventListener('load', () => setTimeout(finish, 3200));
+          })();
+        </script>
+      )
+    }
     {
       import.meta.env.PROD && (
         <>
@@ -55,9 +81,205 @@ const preview = new URL('/og.png', Astro.site).href;
     }
   </head>
   <body>
-    <CrtChrome />
-    {header && <SiteHeader />}
-    <slot />
-    <Footer />
+    <header class:list={['poster', { home, strip: banner }]}>
+      {home && <PosterArt class="scene" />}
+      {banner && <PosterArt class="scene" viewBox="560 116 840 416" />}
+      <SiteNav />
+      {
+        home && (
+          <div class="title">
+            <h1>{SITE.name}</h1>
+            <p>{SITE.oneLiner}</p>
+          </div>
+        )
+      }
+      {banner && <h1 class="page-title">{banner}</h1>}
+    </header>
+    <div class="sheet">
+      <main>
+        <slot />
+      </main>
+      <Footer />
+    </div>
   </body>
 </html>
+
+<style>
+  .poster {
+    position: relative;
+    margin: var(--margin) var(--margin) 0;
+    overflow: hidden;
+    background: var(--indigo);
+    color: var(--pale);
+  }
+
+  .home {
+    height: 680px;
+  }
+
+  .home :global(.scene) {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .title {
+    position: relative;
+    max-width: 620px;
+    padding: 52px var(--gutter) 0;
+  }
+
+  .title h1 {
+    font-size: clamp(76px, 10.6vw, 136px);
+    line-height: 0.92;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .title p {
+    max-width: 18em;
+    margin: 24px 0 0;
+    font-size: 25px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  :global([data-intro]) .title h1 {
+    animation: print 0.6s ease-out 0.25s both;
+  }
+
+  :global([data-intro]) .title p {
+    animation: settle 0.5s ease-out 0.8s both;
+  }
+
+  :global([data-intro]) .sheet::before {
+    animation: unroll 1s ease-out 0.9s both;
+    transform-origin: top left;
+  }
+
+  @keyframes print {
+    from {
+      clip-path: inset(-10% 100% -10% 0);
+    }
+    to {
+      clip-path: inset(-10% 0 -10% 0);
+    }
+  }
+
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+
+  @keyframes unroll {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  .strip {
+    min-height: 300px;
+  }
+
+  .strip :global(.scene) {
+    right: 0;
+    bottom: 0;
+    width: 600px;
+    height: 300px;
+  }
+
+  .strip :global(.stars) {
+    display: none;
+  }
+
+  .page-title {
+    position: relative;
+    padding: 52px var(--gutter) 40px;
+    font-size: clamp(56px, 7vw, 92px);
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  /* The sun's colors run off the poster and down the page. */
+  .sheet {
+    position: relative;
+  }
+
+  .sheet::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 64px;
+    width: 112px;
+    background: linear-gradient(90deg, var(--stripes));
+  }
+
+  main {
+    padding-top: 80px;
+  }
+
+  @media (min-width: 1001px) {
+    .sheet {
+      padding: 0 64px 0 240px;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .home {
+      height: 800px;
+    }
+
+    .home :global(.scene) {
+      inset: auto auto 0 calc(50% - 622px);
+      width: 820px;
+      height: 365px;
+    }
+
+    .title {
+      padding-top: 12px;
+    }
+
+    /* No room for the side stripes, so they run along the poster's foot. */
+    .sheet {
+      padding: 0 var(--gutter);
+    }
+
+    .sheet::before {
+      inset: 0 var(--margin) auto;
+      width: auto;
+      height: 32px;
+      background: linear-gradient(var(--stripes));
+    }
+  }
+
+  @media (min-width: 640px) and (max-width: 1000px) {
+    .home {
+      height: 700px;
+    }
+
+    .home :global(.scene) {
+      left: calc(50% - 750px);
+      width: 1000px;
+      height: 444px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .strip {
+      min-height: 0;
+      padding-bottom: 200px;
+    }
+
+    .strip :global(.scene) {
+      width: 400px;
+      height: 200px;
+    }
+
+    .page-title {
+      padding-top: 8px;
+    }
+  }
+</style>
