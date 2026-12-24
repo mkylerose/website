@@ -1,10 +1,13 @@
 import { getCollection, getEntry } from 'astro:content';
-import { photoFiles } from './site';
+import { POST_ART, photoFiles } from './site';
 
+/** Posts, newest first. One without "art:" takes the next poster in turn, counted
+ *  from the oldest post so that adding a new one doesn't change the others. */
 export const getPosts = async () =>
-  (await getCollection('posts', ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-  );
+  (await getCollection('posts', ({ data }) => !data.draft))
+    .sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf())
+    .map((post, i) => ({ ...post, art: post.data.art ?? POST_ART[i % POST_ART.length] }))
+    .reverse();
 
 /** Projects grouped by category, in the order the files ask for. */
 export const getProjectGroups = async () => {

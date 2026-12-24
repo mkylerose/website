@@ -2,6 +2,7 @@
 title: "The Internet Wasn't Supposed to Feel Like This"
 date: 2025-10-10
 category: Side Content
+art: computer
 description: "Remember when the internet felt weird, personal, and human? This is about what we lost — and how to get it back."
 ---
 

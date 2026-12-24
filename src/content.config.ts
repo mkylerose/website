@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { BLOG_CATEGORIES } from './lib/site';
+import { BLOG_CATEGORIES, POST_ART } from './lib/site';
 
 // A missing or misspelled field fails the build instead of rendering wrong.
 
@@ -12,6 +12,7 @@ const posts = defineCollection({
     date: z.coerce.date(),
     category: z.enum(BLOG_CATEGORIES),
     description: z.string().default(''),
+    art: z.enum(POST_ART).optional(),
     draft: z.boolean().default(false),
   }),
 });

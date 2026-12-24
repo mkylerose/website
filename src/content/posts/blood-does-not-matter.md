@@ -2,6 +2,7 @@
 title: "Blood Does Not Matter"
 date: 2025-10-14
 category: Side Content
+art: campfire
 description: "A reflection on my stepdad, the man who showed me that family is about love, not blood."
 ---
 

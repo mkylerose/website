@@ -26,9 +26,13 @@ title: "My post"
 date: 2027-01-15
 category: Security Research   # or Human Computer Interaction, or Side Content
 description: "One line shown in the list and in link previews."
+art: campfire                 # or tent, computer, stones, bridge, bigfoot
 draft: true                   # remove when it's ready
 ---
 ```
+
+`art` picks the small poster shown with the post. Leave it out and the post takes
+the next one in turn. They are drawn in `src/components/PostArt.astro`.
 
 **Project:** `src/content/projects/my-app.md`. Type any category. A new one gets
 its own color panel. Projects joins the menu once there is one to show.
