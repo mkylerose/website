@@ -13,7 +13,7 @@
   --ink-soft: #465269;
   --leaf-soft: #cbe8ae;
 
-  /* The one warm color: the name, the sun, a stripe */
+  /* The one warm color: the name, the sun, the campfire, a stripe */
   --accent: #e3a72f;
 
   /* The poster drawing */
@@ -29,6 +29,8 @@
   --ground: var(--night);
   --river: var(--slate);
   --bridge: var(--pale);
+  --footing: #9db8a0;
+  --bank: #5d7a6b;
 
   --stripes: var(--night) 25%, var(--indigo) 25% 50%, var(--accent) 50% 75%, var(--leaf) 75%;
 
