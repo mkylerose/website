@@ -25,7 +25,7 @@ export const BLOG_CATEGORIES = [
 export const POST_ART = ['tent', 'computer', 'campfire', 'stones', 'bridge', 'bigfoot'] as const;
 export type PostArtName = (typeof POST_ART)[number];
 
-// Photos sit in src/assets/photos/<Category>/<file>.
+// Photos sit in src/assets/photos/<Trip>/<file>.
 export const photoFiles = import.meta.glob<{ default: ImageMetadata }>(
   '../assets/photos/*/*.{jpg,jpeg,png,webp,avif,gif}',
   { eager: true }

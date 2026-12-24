@@ -1,0 +1,204 @@
+---
+// One page per folder in src/assets/photos/. Astro resizes each photo.
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PosterHeading from '../../components/PosterHeading.astro';
+import TripArt from '../../components/TripArt.astro';
+import { countPhotos, getTrips } from '../../lib/content';
+
+export const getStaticPaths = () =>
+  getTrips().map((trip) => ({ params: { trip: trip.slug }, props: { trip } }));
+
+const { trip } = Astro.props;
+const photos = await Promise.all(
+  trip.photos.map(async (p) => ({
+    ...p,
+    ratio: p.image.width / p.image.height,
+    full: (await getImage({ src: p.image, width: Math.min(p.image.width, 2000) })).src,
+  }))
+);
+---
+
+<Base title={`${trip.name} — Kyle Rose`} description={`Photos from ${trip.name} by Kyle Rose.`}>
+  <PosterHeading slot="poster" title={trip.name} note={countPhotos(trip)}>
+    {trip.art ? (
+      <TripArt name={trip.art} wide />
+    ) : (
+      <Image src={trip.photos[0].image} alt="" widths={[600, 1200]} sizes="(max-width: 760px) 95vw, 580px" loading="eager" />
+    )}
+  </PosterHeading>
+
+  <div data-gallery>
+    <div class="photos">
+      {
+        photos.map((p) => (
+          <a href={p.full} data-photo={p.caption} style={`--ratio: ${p.ratio.toFixed(3)}`}>
+            <Image
+              src={p.image}
+              alt={p.caption || `Photo from ${trip.name}`}
+              widths={[400, 800, 1200]}
+              sizes="(max-width: 760px) 95vw, 520px"
+            />
+          </a>
+        ))
+      }
+    </div>
+
+    <dialog aria-label={`Photos from ${trip.name}`}>
+      <img src="data:," alt="" />
+      <div class="controls">
+        <p aria-live="polite"><span data-caption></span> <span data-count></span></p>
+        <button type="button" data-step="-1">Previous</button>
+        <button type="button" data-step="1">Next</button>
+        <button type="button" data-close>Close</button>
+      </div>
+    </dialog>
+  </div>
+
+  <p class="back"><a href="/photos/">All trips</a></p>
+</Base>
+
+<style>
+  /* Rows of equal height that keep every photo's own shape, with no cropping. */
+  .photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .photos a {
+    flex: var(--ratio) 1 calc(var(--ratio) * 220px);
+    max-width: calc(var(--ratio) * 320px);
+  }
+
+  .photos img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .back {
+    margin: 56px 0 0;
+    font-weight: 500;
+  }
+
+  dialog {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    padding: 20px;
+    border: 0;
+    background: var(--night);
+    color: var(--pale);
+  }
+
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  dialog img {
+    flex: 1;
+    min-height: 0;
+    object-fit: contain;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .controls p {
+    flex: 1 1 200px;
+    margin: 0;
+  }
+
+  [data-caption] {
+    display: inline-block;
+    margin-right: 10px;
+    font-weight: 500;
+  }
+
+  [data-caption]:empty {
+    display: none;
+  }
+
+  [data-caption]::first-letter {
+    text-transform: uppercase;
+  }
+
+  button {
+    min-height: 44px;
+    padding: 6px 18px;
+    border: 2px solid var(--pale);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 600px) {
+    .controls p {
+      flex-basis: 100%;
+    }
+
+    .controls button {
+      flex: 1;
+    }
+  }
+
+  button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  dialog :focus-visible {
+    outline-color: var(--leaf);
+  }
+</style>
+
+<script>
+  // Without JS each photo simply links to its large version.
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
+    const links = [...gallery.querySelectorAll<HTMLAnchorElement>('a[data-photo]')];
+    const viewer = gallery.querySelector('dialog')!;
+    const img = viewer.querySelector('img')!;
+    const caption = viewer.querySelector<HTMLElement>('[data-caption]')!;
+    const count = viewer.querySelector<HTMLElement>('[data-count]')!;
+    let current = 0;
+
+    const show = (i: number) => {
+      current = (i + links.length) % links.length;
+      const link = links[current];
+      img.src = link.href;
+      img.alt = link.querySelector('img')!.alt;
+      caption.textContent = link.dataset.photo ?? '';
+      count.textContent = `${current + 1} of ${links.length}`;
+    };
+
+    links.forEach((link, i) =>
+      link.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        show(i);
+        viewer.showModal();
+      })
+    );
+    viewer.addEventListener('click', (e) => {
+      const button = (e.target as HTMLElement).closest('button');
+      if (button?.dataset.step) show(current + Number(button.dataset.step));
+      else if (button) viewer.close();
+    });
+    viewer.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(current + 1);
+      if (e.key === 'ArrowLeft') show(current - 1);
+    });
+    // Leave the reader at the photo they ended on.
+    viewer.addEventListener('close', () => links[current].focus());
+  });
+</script>

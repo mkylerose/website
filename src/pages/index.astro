@@ -1,13 +1,13 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import TripPosters from '../components/TripPosters.astro';
 import ProjectPanel from '../components/ProjectPanel.astro';
-import { getNow, getPhotos, getPosts, getProjectGroups } from '../lib/content';
+import { getNow, getPosts, getProjectGroups, getTrips } from '../lib/content';
 import { SITE, formatDate } from '../lib/site';
 
 const [lead, ...rest] = await getPosts();
 const groups = await getProjectGroups();
-const photos = getPhotos().slice(0, 4);
+const trips = getTrips();
 const now = await getNow();
 ---
 
@@ -46,17 +46,11 @@ const now = await getNow();
   }
 
   {
-    photos.length > 0 && (
+    trips.length > 0 && (
       <section>
         <h2>Photos</h2>
-        <div class="photos">
-          {photos.map((p) => (
-            <a href="/photos/">
-              <Image src={p.image} alt={p.caption} widths={[400, 800, 1200]} sizes="(max-width: 860px) 95vw, 480px" />
-            </a>
-          ))}
-        </div>
-        <p class="all"><a href="/photos/">All photos</a></p>
+        <TripPosters trips={trips.slice(0, 3)} heading="h3" />
+        {trips.length > 3 && <p class="all"><a href="/photos/">All trips</a></p>}
       </section>
     )
   }

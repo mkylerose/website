@@ -1,0 +1,100 @@
+---
+// One travel poster per trip.
+import { Image } from 'astro:assets';
+import TripArt from './TripArt.astro';
+import type { Trip } from '../lib/content';
+import { countPhotos } from '../lib/content';
+
+interface Props {
+  trips: Trip[];
+  heading?: 'h2' | 'h3';
+}
+const { trips, heading: Heading = 'h2' } = Astro.props;
+---
+
+<div class="trips">
+  {
+    trips.map((trip) => (
+      <article class="trip">
+        <div class="art">
+          {trip.art ? (
+            <TripArt name={trip.art} />
+          ) : (
+            <Image src={trip.photos[0].image} alt="" widths={[400, 800]} sizes="(max-width: 700px) 95vw, 320px" />
+          )}
+        </div>
+        <div class="label">
+          <Heading><a href={`/photos/${trip.slug}/`}>{trip.name}</a></Heading>
+          <p>{countPhotos(trip)}</p>
+        </div>
+      </article>
+    ))
+  }
+</div>
+
+<style>
+  .trips {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+    gap: 32px;
+  }
+
+  .trip {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--indigo);
+    color: var(--pale);
+  }
+
+  .art {
+    aspect-ratio: 5 / 6;
+    overflow: hidden;
+  }
+
+  .art :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .label {
+    padding: 18px 20px 20px;
+  }
+
+  .label :is(h2, h3) {
+    font-size: 30px;
+    line-height: 1.15;
+    color: var(--accent);
+  }
+
+  .label p {
+    margin: 6px 0 0;
+    font-size: 18px;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  /* The whole poster is the link. */
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .trip:hover a {
+    text-decoration: underline;
+  }
+
+  a:focus-visible {
+    outline: none;
+  }
+
+  .trip:has(:focus-visible) {
+    outline: 3px solid var(--indigo);
+    outline-offset: 4px;
+  }
+</style>

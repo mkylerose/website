@@ -47,9 +47,14 @@ order: 1                      # lowest first
 ---
 ```
 
-**Photos:** drop images into `src/assets/photos/<Category>/`. The folder is the
-category and the filename is the caption. Photos joins the menu, and the home
-page, once the first one is added.
+**Photos:** make a folder for the trip, like `src/assets/photos/Iceland/`, and drop
+the images in. The folder name is the title, each trip gets its own page, and
+photos appear in filename order. A filename like `01-black-sand-beach.jpg` becomes
+the caption "Black sand beach"; camera names like `IMG_1234.jpg` show no caption.
+Photos joins the menu, and the home page, once the first one is added.
+
+Iceland, Philippines, Korea and Portland have drawn posters, in
+`src/components/TripArt.astro`. Any other trip uses its first photo as the poster.
 
 This repository is public, so strip location data from originals before adding
 them. The copies on the site have it removed, but the files here would not.

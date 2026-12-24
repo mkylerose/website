@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import PosterHeading from '../../components/PosterHeading.astro';
 import PostArt from '../../components/PostArt.astro';
 import { getPosts } from '../../lib/content';
 import { formatDate } from '../../lib/site';
@@ -14,15 +15,13 @@ const { Content } = await render(post);
 ---
 
 <Base title={`${post.data.title} — Kyle Rose`} description={post.data.description} article>
-  <div class="heading" slot="poster">
-    <div class="words">
-      <h1>{post.data.title}</h1>
-      <p>{formatDate(post.data.date)} in {post.data.category}</p>
-    </div>
-    <div class="art">
-      <PostArt name={post.art} />
-    </div>
-  </div>
+  <PosterHeading
+    slot="poster"
+    title={post.data.title}
+    note={`${formatDate(post.data.date)} in ${post.data.category}`}
+  >
+    <PostArt name={post.art} />
+  </PosterHeading>
   <article class="prose">
     <Content />
   </article>
@@ -30,48 +29,6 @@ const { Content } = await render(post);
 </Base>
 
 <style>
-  /* How many times the drawing repeats its small movement. */
-  .heading {
-    --times: 3;
-  }
-
-  .words {
-    padding: 24px var(--gutter) 48px;
-  }
-
-  h1 {
-    font-size: clamp(34px, 4.2vw, 56px);
-    line-height: 1.1;
-    color: var(--accent);
-    text-wrap: balance;
-  }
-
-  .words p {
-    margin: 20px 0 0;
-  }
-
-  .art {
-    height: 240px;
-  }
-
-  /* Side by side: the drawing fills the right end of the poster, top to bottom. */
-  @media (min-width: 761px) {
-    .words {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      width: 58%;
-      min-height: 290px;
-      padding-right: 48px;
-    }
-
-    .art {
-      position: absolute;
-      inset: 0 0 0 58%;
-      height: auto;
-    }
-  }
-
   .back {
     margin: 56px 0 0;
     font-weight: 500;

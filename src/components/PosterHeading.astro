@@ -1,0 +1,67 @@
+---
+// A page title on the poster with a drawing or photo filling its right end.
+interface Props {
+  title: string;
+  note: string;
+}
+const { title, note } = Astro.props;
+---
+
+<div class="heading">
+  <div class="words">
+    <h1>{title}</h1>
+    <p>{note}</p>
+  </div>
+  <div class="art"><slot /></div>
+</div>
+
+<style>
+  /* How many times the drawing repeats its small movement. */
+  .heading {
+    --times: 3;
+  }
+
+  .words {
+    padding: 24px var(--gutter) 48px;
+  }
+
+  h1 {
+    font-size: clamp(34px, 4.2vw, 56px);
+    line-height: 1.1;
+    color: var(--accent);
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 20px 0 0;
+  }
+
+  .art {
+    height: 240px;
+  }
+
+  .art :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Side by side: the picture fills the right end of the poster, top to bottom. */
+  @media (min-width: 761px) {
+    .words {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 58%;
+      min-height: 290px;
+      padding-right: 48px;
+    }
+
+    .art {
+      position: absolute;
+      inset: 0 0 0 58%;
+      height: auto;
+    }
+  }
+</style>

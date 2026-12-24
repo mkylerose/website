@@ -119,20 +119,6 @@ img {
   gap: 20px;
 }
 
-.photos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
-  gap: 24px;
-}
-
-.photos img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
-}
-
 /* Markdown bodies */
 .prose {
   max-width: 34em;

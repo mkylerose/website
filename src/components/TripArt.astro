@@ -1,0 +1,170 @@
+---
+// Travel poster drawings for photo trips, matched by folder name: "Korea" and
+// "South Korea" both find "korea". A trip without a drawing shows its first photo.
+// Drawings are 300 by 360 and run 150 past each side for the wide version.
+interface Props {
+  name: string;
+  /** The landscape crop used at the top of a trip's page. */
+  wide?: boolean;
+}
+const { name, wide = false } = Astro.props;
+
+const SKY: Record<string, string> = {
+  iceland: 'var(--night)',
+  philippines: 'var(--leaf)',
+  korea: 'var(--accent)',
+  portland: 'var(--slate)',
+};
+---
+
+<svg
+  viewBox={wide ? '-100 0 500 360' : '0 0 300 360'}
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+  style={`background: ${SKY[name]}`}
+>
+  {name === 'iceland' && (
+    <>
+      <g class="aurora">
+        <path d="M-170,120 C-90,30 -20,150 70,84 C150,26 200,120 290,60 C350,20 410,80 480,30 V96 C410,140 350,84 290,122 C200,180 150,92 70,150 C-20,212 -90,96 -170,186 Z" fill="var(--moss)" />
+        <path d="M-170,84 C-90,-6 -20,114 70,48 C150,-10 200,84 290,24 C350,-16 410,44 480,-6 V30 C410,80 350,20 290,60 C200,120 150,26 70,84 C-20,150 -90,30 -170,120 Z" fill="var(--leaf)" />
+      </g>
+      <path d="M20,30 h0.1 M96,22 h0.1 M176,16 h0.1 M262,150 h0.1 M36,186 h0.1 M280,8 h0.1 M-60,20 h0.1 M340,140 h0.1 M-90,190 h0.1 M380,170 h0.1" stroke="var(--pale)" stroke-width="4" stroke-linecap="round" />
+      <path d="M-150,280 L-90,232 L-20,262 L40,240 L330,250 L390,216 L460,262 V400 H-150 Z" fill="var(--indigo)" />
+      <path d="M30,290 C70,262 96,214 122,158 C130,140 142,128 152,128 C164,128 172,142 182,162 C206,214 234,262 276,290 Z" fill="var(--slate)" />
+      <path d="M152,128 C164,128 172,142 182,162 C206,214 234,262 276,290 H176 C190,262 168,232 176,204 C182,180 160,160 152,128 Z" fill="var(--rock-shade)" />
+      <path d="M152,128 C142,128 130,140 122,158 L112,180 L128,172 L134,188 L146,168 L158,186 L166,170 C160,156 154,144 152,128 Z" fill="var(--pale)" />
+      <path d="M-150,286 H450 V400 H-150 Z" fill="var(--bank)" />
+      <path d="M-150,306 C-60,296 20,300 96,302 V400 H-150 Z M206,302 C280,298 360,296 450,308 V400 H206 Z" fill="var(--night)" />
+      <path d="M96,300 H206 V344 H96 Z" fill="var(--pale)" />
+      <path class="fall" d="M112,304 V340 M134,310 V344 M156,304 V338 M176,312 V344 M194,304 V340" stroke="var(--footing)" stroke-width="5" stroke-linecap="round" />
+      <path d="M-150,342 H450 V400 H-150 Z" fill="var(--slate)" />
+      <path d="M84,344 q11,-9 22,0 t22,0 t22,0 t22,0 t22,0 t22,0" fill="none" stroke="var(--pale)" stroke-width="6" stroke-linecap="round" />
+    </>
+  )}
+  {name === 'philippines' && (
+    <>
+      <circle cx="150" cy="150" r="92" fill="var(--accent)" />
+      <path d="M-150,250 V120 C-120,92 -96,110 -84,140 C-66,130 -52,152 -48,180 C-32,176 -24,210 -20,250 Z M300,250 C300,212 312,186 326,170 C330,130 352,96 380,104 C404,86 430,104 450,130 V250 Z" fill="var(--moss)" />
+      <path d="M-30,250 C-34,196 -20,150 2,122 C10,92 34,78 48,100 C64,96 74,122 76,150 C92,160 96,210 104,250 Z" fill="var(--bank)" />
+      <path d="M48,100 C64,96 74,122 76,150 C92,160 96,210 104,250 H64 C72,216 50,196 58,164 C62,142 46,124 48,100 Z M10,250 C14,226 4,210 10,190 C18,206 24,228 22,250 Z" fill="var(--night)" />
+      <path d="M210,250 C212,214 222,184 238,170 C242,138 262,126 276,146 C294,150 306,196 316,250 Z" fill="var(--bank)" />
+      <path d="M276,146 C294,150 306,196 316,250 H282 C288,222 268,204 276,180 C280,166 274,158 276,146 Z" fill="var(--night)" />
+      <path d="M-150,248 H450 V400 H-150 Z" fill="var(--slate)" />
+      <path d="M-90,276 q12,-6 24,0 t24,0 M20,268 q12,-6 24,0 t24,0 M236,272 q12,-6 24,0 t24,0 M340,292 q12,-6 24,0 t24,0 M36,334 q12,-6 24,0 t24,0 M200,340 q12,-6 24,0 t24,0 M-70,326 q12,-6 24,0 t24,0" fill="none" stroke="var(--leaf)" stroke-width="3.5" stroke-linecap="round" />
+      <g class="boat">
+        <path d="M152,288 V206" stroke="var(--night)" stroke-width="5" />
+        <path d="M152,206 L62,290 M152,206 L240,290" stroke="var(--night)" stroke-width="2" />
+        <path d="M104,250 L200,250 L210,262 H94 Z" fill="var(--accent)" />
+        <path d="M108,262 V288 M196,262 V288" stroke="var(--night)" stroke-width="4" />
+        <path d="M44,274 C84,290 220,290 260,274 C248,296 226,306 206,306 H98 C78,306 56,296 44,274 Z" fill="var(--pale)" />
+        <path d="M56,288 C94,297 210,297 248,288" fill="none" stroke="var(--night)" stroke-width="4" />
+        <path d="M100,300 Q84,304 72,318 M204,300 Q220,304 232,318" fill="none" stroke="var(--night)" stroke-width="5" />
+        <path d="M34,316 Q150,326 270,316" fill="none" stroke="var(--night)" stroke-width="6" stroke-linecap="round" />
+      </g>
+    </>
+  )}
+  {name === 'korea' && (
+    <>
+      <circle class="sun" cx="150" cy="120" r="84" fill="var(--pale)" />
+      <path d="M-150,280 L-70,168 L-20,214 L44,136 L104,196 L150,150 L204,204 L262,140 L326,220 L380,170 L450,250 V400 H-150 Z" fill="var(--moss)" />
+      <path d="M-150,306 H450 V400 H-150 Z" fill="var(--indigo)" />
+      <path d="M36,286 H264 V326 H36 Z" fill="var(--footing)" />
+      <path d="M126,326 V306 C126,288 174,288 174,306 V326 Z" fill="var(--night)" />
+      <path d="M60,240 H240 V288 H60 Z" fill="var(--bank)" />
+      <path d="M72,240 V288 M104,240 V288 M136,240 V288 M164,240 V288 M196,240 V288 M228,240 V288" stroke="var(--pale)" stroke-width="7" />
+      <path d="M12,236 C40,236 62,220 76,202 H224 C238,220 260,236 288,236 L284,250 C240,244 200,242 150,242 C100,242 60,244 16,250 Z" fill="var(--night)" />
+      <path d="M92,176 H208 V204 H92 Z" fill="var(--bank)" />
+      <path d="M102,176 V204 M126,176 V204 M150,176 V204 M174,176 V204 M198,176 V204" stroke="var(--pale)" stroke-width="6" />
+      <path d="M46,172 C74,172 94,152 104,128 H196 C206,152 226,172 254,172 L250,186 C214,180 184,178 150,178 C116,178 86,180 50,186 Z" fill="var(--night)" />
+      <path d="M98,128 H202 M108,120 H192" stroke="var(--night)" stroke-width="8" stroke-linecap="round" />
+      <path d="M-150,326 H450 V400 H-150 Z" fill="var(--night)" />
+      <path d="M126,326 H174 L196,360 H104 Z" fill="var(--footing)" />
+    </>
+  )}
+  {name === 'portland' && (
+    <>
+      <path class="rain" d="M20,20 l-8,26 M78,8 l-8,26 M136,26 l-8,26 M206,10 l-8,26 M268,30 l-8,26 M36,92 l-8,26 M280,104 l-8,26 M14,186 l-8,26 M290,196 l-8,26 M30,276 l-8,26 M276,286 l-8,26 M-60,40 l-8,26 M-100,130 l-8,26 M-40,150 l-8,26 M-80,240 l-8,26 M340,60 l-8,26 M384,130 l-8,26 M336,180 l-8,26 M370,260 l-8,26 M-30,310 l-8,26 M330,320 l-8,26" stroke="var(--footing)" stroke-width="4" stroke-linecap="round" />
+      <g fill="none" stroke="var(--night)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M150,220 C146,270 156,310 150,400" stroke-width="18" />
+        <path d="M150,220 C146,270 156,310 150,400" stroke="var(--moss)" stroke-width="7" />
+        <path d="M150,316 C120,262 66,256 36,280 C62,318 112,330 150,316 Z M152,336 C176,282 232,268 266,288 C244,330 194,350 152,336 Z" fill="var(--leaf)" />
+        <path d="M150,316 C116,296 82,286 58,284 M152,336 C186,314 218,300 244,294" stroke-width="4" />
+      </g>
+      <g fill="var(--accent)" stroke="var(--night)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M150,62 C186,40 226,62 226,100 C262,108 268,156 240,178 C240,220 196,244 150,238 C104,244 60,220 60,178 C32,156 38,108 74,100 C74,62 114,40 150,62 Z" />
+        <path d="M74,100 C70,132 84,160 110,172 M226,100 C230,132 216,160 190,172" fill="none" />
+        <path d="M60,178 C92,170 124,186 150,214 C176,186 208,170 240,178 C240,220 196,244 150,238 C104,244 60,220 60,178 Z" />
+        <path d="M96,124 C92,86 124,72 150,78 C176,72 208,86 204,124 C202,166 178,192 150,206 C122,192 98,166 96,124 Z" />
+        <path d="M96,124 C118,134 134,150 150,176 C166,150 182,134 204,124 C204,166 180,192 150,206 C120,192 96,166 96,124 Z" />
+        <path d="M118,112 C120,92 140,86 154,92 C174,92 184,106 180,120 C176,138 160,148 150,152 C136,146 118,134 118,112 Z" fill="var(--pale)" />
+        <path d="M134,116 C136,104 156,102 162,112 C166,124 152,132 144,126" fill="none" />
+      </g>
+    </>
+  )}
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Still until pointed at, like the blog posters. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:is(.trip:hover, .trip:has(:focus-visible), .heading)) {
+      & .aurora {
+        animation: sway 5s ease-in-out var(--times, infinite);
+      }
+
+      & .fall {
+        stroke-dasharray: 14 8;
+        animation: pour 0.8s linear calc(var(--times, 1) * 3);
+      }
+
+      & .boat {
+        animation: bob 2.6s ease-in-out var(--times, infinite);
+      }
+
+      & .sun {
+        animation: rise 2.4s ease-out;
+      }
+
+      & .rain {
+        animation: shower 0.7s linear var(--times, infinite);
+      }
+    }
+  }
+
+  @keyframes sway {
+    50% {
+      transform: translate(14px, 6px);
+    }
+  }
+
+  @keyframes pour {
+    to {
+      stroke-dashoffset: -44;
+    }
+  }
+
+  @keyframes bob {
+    50% {
+      transform: translateY(5px);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(70px);
+    }
+  }
+
+  @keyframes shower {
+    from {
+      transform: translate(8px, -26px);
+      opacity: 0;
+    }
+  }
+</style>
