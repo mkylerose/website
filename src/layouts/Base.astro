@@ -240,7 +240,8 @@ const home = Astro.url.pathname === '/';
     height: 300px;
   }
 
-  .strip :global(.stars) {
+  /* The strip crops the scene above the camp, which would leave stray tips. */
+  .strip :global(:is(.stars, .camp, .bigfoot)) {
     display: none;
   }
 
