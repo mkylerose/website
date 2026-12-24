@@ -30,10 +30,17 @@ export const photoFiles = import.meta.glob<{ default: ImageMetadata }>(
 // The menu points at the photography site until there are photos in this repo.
 export const hasPhotos = Object.keys(photoFiles).length > 0;
 
+// Projects joins the menu once one is published.
+const projectFiles = import.meta.glob<{ frontmatter: { draft?: boolean } }>(
+  '../content/projects/*.md',
+  { eager: true }
+);
+export const hasProjects = Object.values(projectFiles).some((p) => !p.frontmatter.draft);
+
 export const NAV = [
   { href: '/about/', label: 'about' },
   { href: '/posts/', label: 'blog' },
-  { href: '/projects/', label: 'projects' },
+  ...(hasProjects ? [{ href: '/projects/', label: 'projects' }] : []),
   { href: hasPhotos ? '/photos/' : 'https://photography.kylerose.me', label: 'photos' },
 ];
 

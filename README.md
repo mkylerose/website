@@ -31,7 +31,7 @@ draft: true                   # remove when it's ready
 ```
 
 **Project:** `src/content/projects/my-app.md`. Type any category. A new one gets
-its own filter.
+its own filter. Projects joins the menu once there is one to show.
 
 ```yaml
 ---
@@ -51,9 +51,7 @@ photography.kylerose.me until the first photo is added, then switches to
 This repository is public, so strip location data from originals before adding
 them. The copies on the site have it removed, but the files here would not.
 
-**About:** the text is `src/content/about.md`. Each scene is one picture in
-`src/assets/chapters/` and one file in `src/content/chapters/`. Copy an existing
-one to start. Positions are percentages of the picture: `left top width height`.
+**About:** the text is `src/content/about.md` and the photo is `src/assets/kyle.jpg`.
 
 **Home page:** the "currently" lines are `src/content/now/now.md`. The one-liner,
 menu, social links and analytics ID are in `src/lib/site.ts`.

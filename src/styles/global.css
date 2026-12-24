@@ -1,6 +1,4 @@
-/* Signal — global tokens and the few rules that cannot be scoped.
-   Terminal chrome colors are constant across the site; per-chapter tint comes
-   from the scene art itself, never a CSS overlay. */
+/* Signal — global tokens and the few rules that cannot be scoped. */
 
 :root {
   /* Rosé Pine, mapped onto Signal's token names */

@@ -1,0 +1,78 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import TypedCommand from '../components/TypedCommand.astro';
+import PageNav from '../components/PageNav.astro';
+import { Content } from '../content/about.md';
+import photo from '../assets/kyle.jpg';
+---
+
+<Base title="About — Kyle Rose" description="Who Kyle Rose is and how he got here.">
+  <main class="shell">
+    <div class="centered">
+      <TypedCommand command="cat ~/about.md" />
+      <h1><span class="tilde">~</span>/about</h1>
+      <PageNav />
+    </div>
+
+    <article class="prose">
+      <Image
+        class="photo"
+        src={photo}
+        alt="Kyle in a museum, eyeing a tall glass case labelled sperm whale."
+        widths={[260, 520, 780]}
+        sizes="(max-width: 600px) 92vw, 260px"
+        loading="eager"
+      />
+      <Content />
+    </article>
+
+    <p class="eof">[eof]<span class="cursor"></span></p>
+  </main>
+</Base>
+
+<style>
+  h1 {
+    margin: 10px 0 0;
+    font-size: clamp(34px, 9vw, 46px);
+    font-weight: 400;
+    line-height: 1;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-shadow: 0 0 16px var(--accent-glow-soft);
+  }
+
+  article {
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: var(--rule);
+  }
+
+  article :global(h2:not(:first-of-type)) {
+    margin-top: 40px;
+  }
+
+  .photo {
+    float: right;
+    width: 260px;
+    height: auto;
+    margin: 6px 0 var(--sp-4) var(--sp-5);
+    padding: var(--sp-2);
+    background: var(--rp-surface);
+    border: 1px solid var(--rp-hl-med);
+  }
+
+  .eof {
+    clear: both;
+    margin-top: 40px;
+  }
+
+  @media (max-width: 600px) {
+    .photo {
+      float: none;
+      display: block;
+      width: 100%;
+      margin: 0 0 var(--sp-5);
+    }
+  }
+</style>

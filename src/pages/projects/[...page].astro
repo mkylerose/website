@@ -4,6 +4,9 @@ import Base from '../../layouts/Base.astro';
 import TypedCommand from '../../components/TypedCommand.astro';
 import PageNav from '../../components/PageNav.astro';
 import FilterTabs from '../../components/FilterTabs.astro';
+import { hasProjects } from '../../lib/site';
+
+export const getStaticPaths = () => (hasProjects ? [{ params: { page: undefined } }] : []);
 
 const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order
@@ -21,7 +24,7 @@ const isUrl = (v: string) => /^(https?:\/\/|mailto:|\/)/i.test(v.trim());
       {projects.length} {projects.length === 1 ? 'project' : 'projects'}
     </p>
     <PageNav />
-    {categories.length > 0 && <FilterTabs categories={categories} />}
+    <FilterTabs categories={categories} />
 
     <div class="rows left">
       {
@@ -42,7 +45,6 @@ const isUrl = (v: string) => /^(https?:\/\/|mailto:|\/)/i.test(v.trim());
           </a>
         ))
       }
-      {projects.length === 0 && <p class="empty">&gt; nothing here yet</p>}
       <p class="eof">[eof]<span class="cursor"></span></p>
     </div>
   </main>
