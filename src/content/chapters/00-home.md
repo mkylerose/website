@@ -6,7 +6,7 @@ sceneAlt: "Pixel art of a log house living room with a deer mount, a wood stove,
 lights:
   - box: 38 28 19 28
     kind: flame
-steam: 46.4 69
+steam: 45.4 69.4
 intro: "Before anything else, there was this room. A log house heated by nothing but wood, dry heat that got into your bones on a cold morning. My grandfather sat in that chair every day with his coffee, and I'd join him before school — not saying much, just listening while he told me about hunting deer out in the Warner Mountains. The nearest neighbor was miles off. At night you could hear the coyotes. It was quiet in a way that's hard to find now. This was home, and I still miss it."
 hotspots:
   - tag: DEER.log
