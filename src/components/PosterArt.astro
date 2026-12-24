@@ -26,7 +26,7 @@ const sideHangers = [1, 2, 3, 4].flatMap((i) => {
 // One row of short ripples. It repeats every 120, so sliding it by 120 loops.
 const ripple = (y: number, shift: number) =>
   Array.from({ length: 13 }, (_, i) => `M${760 + shift + i * 120},${y} q14,-6 28,0 t28,0`).join(' ');
-// Small stars: x, y, radius. They keep clear of the name, the menu and the sun.
+// Small stars: x, y, radius. They keep clear of the sun.
 const stars = [
   [-380, 298, 1.5], [-379, 443, 2], [-376, 39, 2.6], [-374, 112, 1.5], [-369, 264, 2.6],
   [-368, 405, 2], [-367, 352, 1.5], [-343, 469, 1.5], [-339, 112, 2.6], [-330, 173, 2.6],
@@ -51,8 +51,8 @@ const stars = [
   [745, 126, 2], [862, 18, 1.5], [934, 12, 2], [1118, 14, 2.4], [1196, 62, 1.5], [1262, 120, 2],
   [1338, 26, 2], [1346, 112, 1.5], [1336, 258, 2.4], [1350, 392, 1.5],
 ];
-// These sit where the name goes on wide screens, so they only show on narrow ones.
-const narrowStars = [
+// These sit behind the name on wide screens, so they are drawn fainter.
+const faintStars = [
   [104, 22, 1.5], [104, 414, 2.6], [163, 138, 2.6], [188, 461, 1.5], [192, 390, 2],
   [196, 339, 2.6], [204, 175, 2], [231, 66, 2], [262, 397, 2.6], [298, 61, 1.5], [299, 155, 2],
   [300, 209, 2], [301, 302, 2], [311, 450, 2], [351, 17, 2], [361, 207, 1.5], [376, 404, 1.5],
@@ -60,6 +60,20 @@ const narrowStars = [
   [493, 50, 2.6], [517, 119, 1.5], [582, 302, 2], [592, 358, 2], [602, 173, 1.5], [646, 339, 2],
   [660, 118, 2],
 ];
+// Narrow screens stack the name above the scene, so the sky carries on upward.
+// The stars get fewer, smaller and fainter toward the top.
+const noise = (n: number) => Math.abs(Math.sin(n * 127.1 + 11.7) * 43758.5453) % 1;
+const highStars = Array.from({ length: 11 * 20 }, (_, i) => {
+  const [col, row] = [i % 20, Math.floor(i / 20)];
+  const rise = row / 10;
+  return {
+    x: Math.round(300 + (col + 0.1 + noise(i) * 0.8) * 70),
+    y: Math.round(-(row + 0.1 + noise(i + 400) * 0.8) * 70),
+    r: 1.4 + noise(i + 800) * (1.3 - rise * 0.8),
+    glow: 1 - rise * 0.55,
+    keep: noise(i + 1200) < 0.85 - rise * 0.5,
+  };
+}).filter((star) => star.keep);
 // Uneven speeds and starting points, so they never blink together.
 const twinkle = (i: number) => `--pace: ${2 + ((i * 7) % 11) * 0.3}s; --offset: -${(i * 13) % 17 * 0.4}s`;
 
@@ -80,15 +94,18 @@ const fir = ([x, y, h]: number[]) =>
   <circle class="ring" cx="1000" cy="372" r="156" fill="var(--ring-4)"/>
   <ellipse class="orbit" pathLength="1" cx="1000" cy="300" rx="330" ry="74" transform="rotate(-20 1000 300)" fill="none" stroke="var(--pale)" stroke-width="3"/>
   <g class="stars">
-    {[...stars, ...narrowStars].map(([x, y, r], i) => (
-      <circle class:list={['star', { narrow: i >= stars.length }]} cx={x} cy={y} r={r} fill={i % 9 === 4 ? 'var(--accent)' : 'var(--pale)'} style={twinkle(i)} />
+    {[...stars, ...faintStars].map(([x, y, r], i) => (
+      <circle class:list={['star', { faint: i >= stars.length }]} cx={x} cy={y} r={r} fill={i % 9 === 4 ? 'var(--accent)' : 'var(--pale)'} style={twinkle(i)} />
+    ))}
+    {highStars.map(({ x, y, r, glow }, i) => (
+      <circle class="star high" cx={x} cy={y} r={r.toFixed(1)} fill={i % 9 === 4 ? 'var(--accent)' : 'var(--pale)'} fill-opacity={glow.toFixed(2)} style={twinkle(i)} />
     ))}
     <path class="star" style={twinkle(1)} d="M720,60 Q720,90 738,90 Q720,90 720,120 Q720,90 702,90 Q720,90 720,60 Z" fill="var(--pale)"/>
     <path class="star" style={twinkle(4)} d="M1288,84 Q1288,106 1301,106 Q1288,106 1288,128 Q1288,106 1275,106 Q1288,106 1288,84 Z" fill="var(--accent)"/>
     <path class="star" style={twinkle(7)} d="M1168,26 Q1168,36 1174,36 Q1168,36 1168,46 Q1168,36 1162,36 Q1168,36 1168,26 Z" fill="var(--pale)"/>
     <path class="star" style={twinkle(10)} d="M790,42 Q790,56 798,56 Q790,56 790,70 Q790,56 782,56 Q790,56 790,42 Z" fill="var(--leaf)"/>
     <path class="star" style={twinkle(13)} d="M600,88 Q600,100 607,100 Q600,100 600,112 Q600,100 593,100 Q600,100 600,88 Z" fill="var(--pale)"/>
-    <path class="star narrow" style={twinkle(16)} d="M452,394 Q452,408 460,408 Q452,408 452,422 Q452,408 444,408 Q452,408 452,394 Z" fill="var(--leaf)"/>
+    <path class="star faint" style={twinkle(16)} d="M452,394 Q452,408 460,408 Q452,408 452,422 Q452,408 444,408 Q452,408 452,394 Z" fill="var(--leaf)"/>
     <path class="star" style={twinkle(19)} d="M60,508 Q60,520 67,520 Q60,520 60,532 Q60,520 53,520 Q60,520 60,508 Z" fill="var(--pale)"/>
     <path class="star" style={twinkle(22)} d="M1500,102 Q1500,120 1511,120 Q1500,120 1500,138 Q1500,120 1489,120 Q1500,120 1500,102 Z" fill="var(--pale)"/>
   </g>
@@ -133,17 +150,18 @@ const fir = ([x, y, h]: number[]) =>
   />
   <g class="banks">
     <path d={firs.map(fir).join(' ')} fill="var(--ground)"/>
-    <path d="M880,600 L930,550 L968,520 L996,504 L1018,503 L1036,532 L1062,552 L1080,610 Z" fill="var(--bank)"/>
+    <path d="M880,600 L930,550 L968,520 L996,504 L1040,503 L1066,522 L1084,548 L1094,610 Z" fill="var(--bank)"/>
     <path d="M1262,640 L1284,566 L1302,548 L1316,504 L1400,498 L1500,490 L1720,484 L2000,486 L2000,640 Z" fill="var(--bank)"/>
   </g>
   <path class="ground" d="M-90,640 L-90,616 L300,585 L620,600 L900,566 L1090,582 L1180,604 L1440,598 L2000,590 L2000,640 Z" fill="var(--ground)"/>
   <g class="bigfoot">
-    <g transform="translate(1020 579) scale(0.72)" fill="var(--night)" stroke="var(--night)" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M-6,-97 C-16,-90 -23,-78 -21,-62 L-24,-56 L-18,-52 L-20,-44 L-14,-34 H14 L19,-44 L18,-50 L24,-56 C25,-64 21,-74 16,-82 C18,-92 12,-101 4,-101 C0,-101 -4,-100 -6,-97 Z" stroke-width="1"/>
-      <path d="M16,-68 Q30,-58 30,-46 L38,-32 M-14,-70 Q-29,-60 -29,-46 L-34,-32" fill="none" stroke-width="10"/>
-      <path d="M6,-38 Q19,-26 14,-14 L17,-4 M-6,-38 Q-9,-24 -20,-17 L-30,-7" fill="none" stroke-width="13"/>
-      <path d="M12,-5 H28 Q33,-3 31,2 H11 Z M-38,-12 L-25,1 L-33,3 L-42,-6 Z" stroke-width="2"/>
-      <path d="M3,-89 h0.1 M11,-89 h0.1" stroke="var(--accent)" stroke-width="4"/>
+    <g transform="translate(979 485) scale(0.47)" fill="var(--night)">
+      <path d="M100,118 L105,115 L112,115 L119,115 L124,116 L131,121 L131,125 L137,131 L135,134 L141,141 L141,145 L146,152 L144,156 L146,164 L141,167 L142,175 L139,177 L138,182 L138,188 L143,191 L148,192 L153,194 L158,196 L156,199 L150,200 L143,201 L135,201 L128,201 L123,198 L122,193 L122,188 L122,183 L122,177 L120,174 L122,166 L118,165 L119,158 L113,160 L112,151 L104,155 L101,146 L95,144 L96,134 L92,132 L95,124 Z M118,56 L125,59 L128,63 L135,68 L136,71 L141,76 L141,80 L147,85 L147,88 L152,93 L152,97 L158,103 L160,106 L166,110 L167,113 L172,118 L172,122 L174,132 L166,128 L159,132 L157,122 L152,123 L150,115 L144,116 L141,107 L136,108 L133,100 L125,102 L126,92 L120,90 L121,78 L115,73 L116,63 Z M63,115 L71,115 L79,116 L87,118 L92,120 L98,126 L98,131 L102,139 L98,142 L100,152 L95,155 L95,165 L88,164 L86,172 L80,171 L76,178 L70,177 L65,180 L61,183 L57,186 L54,190 L56,195 L58,199 L54,201 L49,201 L45,197 L42,192 L39,187 L36,183 L30,182 L36,174 L39,173 L45,171 L48,169 L54,167 L56,164 L61,161 L61,159 L66,152 L61,152 L61,143 L56,142 L57,132 L53,130 L55,122 L55,117 Z M101,2 L107,3 L111,5 L115,9 L118,13 L121,17 L124,21 L124,25 L125,29 L128,34 L127,38 L125,42 L122,45 L118,48 L119,53 L125,58 L125,61 L131,68 L129,71 L134,78 L132,82 L136,91 L132,94 L134,103 L130,106 L130,115 L125,118 L128,128 L122,128 L120,138 L112,135 L107,142 L101,137 L95,143 L89,138 L82,142 L76,137 L69,144 L64,135 L56,137 L56,127 L52,125 L54,116 L51,113 L55,104 L53,100 L55,92 L50,90 L54,80 L51,76 L56,68 L55,63 L61,56 L63,51 L68,47 L69,44 L74,40 L74,36 L79,30 L79,25 L85,18 L85,15 L91,10 L92,7 Z"/>
+      <path d="M108,16 Q118,14 122,22 L121,28 Q126,34 122,42 Q114,46 109,38 Q104,26 108,16 Z" fill="var(--slate)"/>
+      <path d="M107,21 Q115,17 123,23" fill="none" stroke="var(--night)" stroke-width="5"/>
+      <path d="M117,26 h0.1" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M113,38 Q118,40 123,37" fill="none" stroke="var(--night)" stroke-width="2.5"/>
+      <path d="M75,51 L82,52 L86,56 L91,60 L91,64 L95,71 L92,74 L94,84 L87,85 L86,95 L81,94 L80,102 L74,101 L73,109 L67,108 L65,117 L60,118 L59,129 L53,128 L54,137 L48,138 L49,147 L43,146 L40,155 L34,150 L28,150 L30,142 L27,139 L33,132 L31,129 L37,122 L37,117 L43,110 L44,105 L48,100 L48,97 L52,92 L49,90 L54,83 L53,80 L58,74 L58,71 L63,64 L64,60 L69,55 Z" stroke="var(--slate)" stroke-width="2.5"/>
     </g>
   </g>
   <g class="camp">
@@ -187,8 +205,12 @@ const fir = ([x, y, h]: number[]) =>
   }
 
   @media (min-width: 1001px) {
-    .narrow {
+    .high {
       display: none;
+    }
+
+    .faint {
+      fill-opacity: 0.55;
     }
   }
 
