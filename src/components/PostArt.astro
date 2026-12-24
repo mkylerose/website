@@ -34,13 +34,13 @@ const stars = dots([
       <circle cx="200" cy="128" r="104" fill="var(--accent)" />
       <path d="M-200,214 C-60,150 40,168 120,196 C220,226 330,150 600,190 V400 H-200 Z" fill="var(--moss)" />
       <path d="M-200,236 H600 V400 H-200 Z" fill="var(--slate)" />
-      <path d="M20,258 q14,-6 28,0 t28,0 M300,252 q14,-6 28,0 t28,0 M52,282 q14,-6 28,0 t28,0 M330,280 q14,-6 28,0 t28,0" fill="none" stroke="var(--pale)" stroke-width="3" stroke-linecap="round" />
+      <path class="water" d="M20,258 q14,-6 28,0 t28,0 M300,252 q14,-6 28,0 t28,0 M52,282 q14,-6 28,0 t28,0 M330,280 q14,-6 28,0 t28,0" fill="none" stroke="var(--pale)" stroke-width="3" stroke-linecap="round" />
       <path d="M124,262 C122,236 156,226 204,226 C256,226 282,238 280,260 C278,278 128,280 124,262 Z" fill="var(--night)" />
       <path d="M150,212 C150,194 178,188 212,190 C246,191 262,202 258,216 C254,230 154,230 150,212 Z" fill="var(--pale)" />
-      <path d="M158,178 C160,162 182,156 204,158 C230,160 242,168 238,180 C234,193 160,193 158,178 Z" fill="var(--indigo)" />
-      <path d="M180,146 C180,132 196,127 212,128 C232,130 240,138 236,148 C232,161 182,160 180,146 Z" fill="var(--pale)" />
-      <path d="M182,118 C184,106 194,101 204,102 C218,103 224,110 221,119 C217,131 183,130 182,118 Z" fill="var(--night)" />
-      <path d="M194,92 C194,83 200,79 207,80 C215,81 218,86 216,92 C213,101 195,101 194,92 Z" fill="var(--pale)" />
+      <path class="stone" style="--lean: 1" d="M158,178 C160,162 182,156 204,158 C230,160 242,168 238,180 C234,193 160,193 158,178 Z" fill="var(--indigo)" />
+      <path class="stone" style="--lean: 2" d="M180,146 C180,132 196,127 212,128 C232,130 240,138 236,148 C232,161 182,160 180,146 Z" fill="var(--pale)" />
+      <path class="stone" style="--lean: 3" d="M182,118 C184,106 194,101 204,102 C218,103 224,110 221,119 C217,131 183,130 182,118 Z" fill="var(--night)" />
+      <path class="stone" style="--lean: 4" d="M194,92 C194,83 200,79 207,80 C215,81 218,86 216,92 C213,101 195,101 194,92 Z" fill="var(--pale)" />
     </>
   )}
   {name === 'campfire' && (
@@ -53,8 +53,8 @@ const stars = dots([
       <path d="M-200,242 C0,232 120,250 200,250 C300,250 420,234 600,242 V400 H-200 Z" fill="var(--bank)" />
       <path d="M96,238 h38 v26 q-19,8 -38,0 Z M266,238 h38 v26 q-19,8 -38,0 Z" fill="var(--slate)" />
       <path d="M96,238 a19,6 0 0 1 38,0 a19,6 0 0 1 -38,0 Z M266,238 a19,6 0 0 1 38,0 a19,6 0 0 1 -38,0 Z" fill="var(--leaf)" />
-      <path d="M200,120 C210,150 244,170 240,212 C238,240 220,254 200,254 C178,254 160,240 160,212 C160,194 168,184 176,172 C180,184 186,186 190,182 C198,168 192,144 200,120 Z" fill="var(--accent)" />
-      <path d="M202,184 C208,202 222,212 220,232 C218,246 210,254 200,254 C188,254 180,246 180,232 C180,216 196,208 202,184 Z" fill="var(--pale)" />
+      <path class="fire" d="M200,120 C210,150 244,170 240,212 C238,240 220,254 200,254 C178,254 160,240 160,212 C160,194 168,184 176,172 C180,184 186,186 190,182 C198,168 192,144 200,120 Z" fill="var(--accent)" />
+      <path class="fire inner" d="M202,184 C208,202 222,212 220,232 C218,246 210,254 200,254 C188,254 180,246 180,232 C180,216 196,208 202,184 Z" fill="var(--pale)" />
       <path d="M158,266 L242,250 M158,250 L242,266" stroke="var(--night)" stroke-width="13" stroke-linecap="round" />
     </>
   )}
@@ -68,10 +68,11 @@ const stars = dots([
       <path d="M116,72 H284 L292,82 V204 L284,212 H116 L108,204 V82 Z" fill="var(--pale)" stroke="var(--night)" stroke-width="6" stroke-linejoin="round" />
       <path d="M160,212 H240 L252,234 H148 Z" fill="var(--footing)" stroke="var(--night)" stroke-width="6" stroke-linejoin="round" />
       <path d="M130,92 H270 V184 H130 Z" fill="var(--indigo)" stroke="var(--night)" stroke-width="6" stroke-linejoin="round" />
-      <path d="M180,112 h40 v10 h10 v20 h10 v38 h-80 v-38 h10 v-20 h10 Z" fill="var(--accent)" />
+      <clipPath id="screen"><path d="M133,95 H267 V178 H133 Z" /></clipPath>
+      <g clip-path="url(#screen)"><path class="sun" d="M180,112 h40 v10 h10 v20 h10 v38 h-80 v-38 h10 v-20 h10 Z" fill="var(--accent)" /></g>
       <path d="M133,181 v-9 h12 v-10 h12 v-10 h12 v-10 h12 v-10 h24 v10 h12 v10 h12 v10 h12 v10 h14 v9 Z" fill="var(--night)" />
       <path d="M181,142 v-10 h24 v10 h12 v10 h-12 v-8 h-12 v8 h-12 Z" fill="var(--pale)" />
-      <path d="M252,198 h18" stroke="var(--accent)" stroke-width="6" />
+      <path class="lamp" d="M252,198 h18" stroke="var(--accent)" stroke-width="6" />
       <path d="M118,248 H282 L300,276 H100 Z" fill="var(--pale)" stroke="var(--night)" stroke-width="6" stroke-linejoin="round" />
       <path d="M130,258 H270 M124,267 H276" stroke="var(--night)" stroke-width="4" stroke-dasharray="9 5" />
     </>
@@ -87,7 +88,7 @@ const stars = dots([
       <path d="M-200,250 C0,234 140,242 600,250 V400 H-200 Z" fill="var(--night)" />
       <path d="M158,118 L262,130 L322,252 L236,262 Z" fill="var(--moss)" />
       <path d="M158,118 L236,262 H80 Z" fill="var(--leaf)" />
-      <path d="M158,152 L194,262 H122 Z" fill="var(--accent)" />
+      <path class="glow" d="M158,152 L194,262 H122 Z" fill="var(--accent)" />
       <path d="M158,152 L194,262 H176 Z" fill="var(--pale)" />
       <path d="M150,104 L164,128 M166,104 L152,128" stroke="var(--leaf)" stroke-width="6" stroke-linecap="round" />
       <path d="M262,130 L352,256 M158,118 L56,266" stroke="var(--pale)" stroke-width="2.5" />
@@ -98,7 +99,7 @@ const stars = dots([
       <circle cx="200" cy="140" r="96" fill="var(--pale)" />
       <path d="M-200,230 L-40,176 L60,196 L170,160 L300,208 L420,170 L600,214 V400 H-200 Z" fill="var(--moss)" />
       <path d="M-200,236 H600 V400 H-200 Z" fill="var(--slate)" />
-      <path d="M30,262 q14,-6 28,0 t28,0 M172,270 q14,-6 28,0 t28,0 M310,260 q14,-6 28,0 t28,0 M90,286 q14,-6 28,0 t28,0 M250,288 q14,-6 28,0 t28,0" fill="none" stroke="var(--leaf)" stroke-width="3" stroke-linecap="round" />
+      <path class="water" d="M30,262 q14,-6 28,0 t28,0 M172,270 q14,-6 28,0 t28,0 M310,260 q14,-6 28,0 t28,0 M90,286 q14,-6 28,0 t28,0 M250,288 q14,-6 28,0 t28,0" fill="none" stroke="var(--leaf)" stroke-width="3" stroke-linecap="round" />
       <path d="M-200,190 H600 V204 H-200 Z" fill="var(--night)" />
       <path d="M-60,190 Q50,180 100,72 Q200,280 300,72 Q350,180 460,190" fill="none" stroke="var(--night)" stroke-width="6" />
       <path d="M130,122 V190 M150,148 V190 M170,166 V190 M230,166 V190 M250,148 V190 M270,122 V190 M76,112 V190 M54,138 V190 M324,112 V190 M346,138 V190" stroke="var(--night)" stroke-width="3" />
@@ -133,5 +134,105 @@ const stars = dots([
     display: block;
     width: 100%;
     height: 100%;
+  }
+
+  /* Still by default. Each drawing stirs while its post is pointed at or tabbed
+     to, and for a few seconds when the post itself opens. */
+  .stone,
+  .fire,
+  .sun,
+  .eyes,
+  .water,
+  .glow {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  .eyes {
+    transform-origin: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:is(article:hover, article:has(:focus-visible), .heading)) {
+      & .stone {
+        animation: wobble 1.6s ease-in-out var(--times, infinite);
+      }
+
+      & .fire {
+        animation: flicker 0.9s ease-in-out var(--times, infinite);
+      }
+
+      & .inner {
+        animation-duration: 0.6s;
+      }
+
+      & .sun {
+        animation: sunrise 2.4s ease-out;
+      }
+
+      & .lamp {
+        animation: dim 0.8s steps(2, jump-none) var(--times, infinite);
+      }
+
+      & .glow {
+        animation: dim 1.8s ease-in-out var(--times, infinite);
+      }
+
+      & .water {
+        animation: drift 2.6s ease-in-out var(--times, infinite);
+      }
+
+      & .eyes {
+        animation: blink 2.4s linear var(--times, infinite);
+      }
+    }
+  }
+
+  @keyframes wobble {
+    30% {
+      transform: translateX(calc(var(--lean) * 1.3px));
+    }
+    70% {
+      transform: translateX(calc(var(--lean) * -1.3px));
+    }
+  }
+
+  @keyframes flicker {
+    25% {
+      transform: scale(0.95, 1.05) skewX(-3deg);
+    }
+    70% {
+      transform: scale(1.04, 0.93) skewX(3deg);
+    }
+  }
+
+  @keyframes sunrise {
+    from {
+      transform: translateY(58px);
+    }
+  }
+
+  @keyframes dim {
+    50% {
+      opacity: 0.45;
+    }
+  }
+
+  @keyframes drift {
+    50% {
+      transform: translateX(12px);
+    }
+  }
+
+  @keyframes blink {
+    30%,
+    38%,
+    46% {
+      transform: none;
+    }
+    34%,
+    42% {
+      transform: scaleY(0.08);
+    }
   }
 </style>
