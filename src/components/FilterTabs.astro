@@ -1,0 +1,79 @@
+---
+// Category tabs. Every row renders in the HTML; the tabs filter client-side,
+// so with JS off you simply see everything.
+interface Props {
+  categories: string[];
+}
+const { categories } = Astro.props;
+---
+
+<div class="tabs" data-tabs>
+  <button type="button" class="on" data-cat="" aria-pressed="true">--latest</button>
+  {
+    categories.map((c) => (
+      <button type="button" data-cat={c} aria-pressed="false">
+        --{c.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .tabs {
+    display: flex;
+    gap: var(--sp-4);
+    flex-wrap: wrap;
+    margin: 34px 0 30px;
+    text-align: left;
+  }
+
+  button {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 6px 0;
+    font-family: var(--signal-font);
+    font-size: 16px;
+    letter-spacing: 1.5px;
+    color: var(--signal-phosphor-dim);
+    cursor: pointer;
+  }
+
+  button.on {
+    color: var(--signal-phosphor);
+  }
+
+  button:hover {
+    color: var(--rp-iris);
+  }
+</style>
+
+<script>
+  const tabs = document.querySelector<HTMLElement>('[data-tabs]');
+  if (tabs) {
+    const buttons = [...tabs.querySelectorAll<HTMLButtonElement>('button')];
+    const items = [...document.querySelectorAll<HTMLElement>('[data-category]')];
+    const count = document.querySelector<HTMLElement>('[data-count]');
+    const noun = count?.dataset.noun || 'entry';
+    const nounPlural = count?.dataset.nounPlural || 'entries';
+    const empty = document.querySelector<HTMLElement>('[data-empty]');
+
+    tabs.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest('button');
+      if (!btn) return;
+      const cat = btn.dataset.cat || '';
+      buttons.forEach((b) => {
+        b.classList.toggle('on', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      let shown = 0;
+      items.forEach((el) => {
+        const match = !cat || el.dataset.category === cat;
+        el.hidden = !match;
+        if (match) shown++;
+      });
+      if (count) count.textContent = shown + ' ' + (shown === 1 ? noun : nounPlural);
+      if (empty) empty.hidden = shown > 0;
+    });
+  }
+</script>

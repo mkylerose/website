@@ -1,0 +1,81 @@
+---
+// The landing-page ticker. Lines come from src/content/now/now.md — one
+// bullet per line, typed out, held, deleted, next. Edit that file and the
+// home page changes; nothing here is hardcoded.
+import { getEntry } from 'astro:content';
+
+const entry = await getEntry('now', 'now');
+const lines = (entry?.body || '')
+  .split(/\r?\n/)
+  .map((l) => l.match(/^\s*[-*]\s+(.*)$/))
+  .filter((m): m is RegExpMatchArray => Boolean(m))
+  .map((m) => m[1].trim())
+  .filter(Boolean);
+---
+
+<p class="now" data-now data-lines={JSON.stringify(lines)}>
+  <span data-now-text>{lines[0] ?? ''}</span><span class="cursor"></span>
+</p>
+
+<style>
+  .now {
+    margin: 26px 0 0;
+    min-height: 1.6em;
+    font-size: 19px;
+    letter-spacing: 0.5px;
+    color: var(--rp-subtle);
+  }
+
+  .cursor {
+    margin-left: var(--sp-1);
+  }
+</style>
+
+<script>
+  const host = document.querySelector<HTMLElement>('[data-now]');
+  const out = host?.querySelector<HTMLElement>('[data-now-text]');
+  if (host && out) {
+    let lines: string[] = [];
+    try {
+      lines = JSON.parse(host.dataset.lines || '[]');
+    } catch {
+      lines = [];
+    }
+
+    const motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (lines.length && motionOk) {
+      let i = 0;
+      let chars = 0;
+      let deleting = false;
+      let hold = 0;
+
+      const tick = () => {
+        const text = lines[i % lines.length] || '';
+        if (hold > 0) {
+          hold--;
+        } else if (!deleting) {
+          chars++;
+          if (chars >= text.length) {
+            chars = text.length;
+            hold = 30;
+            deleting = true;
+          }
+        } else {
+          chars--;
+          if (chars <= 0) {
+            chars = 0;
+            deleting = false;
+            i = (i + 1) % lines.length;
+            hold = 6;
+          }
+        }
+        out.textContent = (lines[i % lines.length] || '').slice(0, chars);
+        setTimeout(tick, 55);
+      };
+
+      out.textContent = '';
+      tick();
+    }
+  }
+</script>

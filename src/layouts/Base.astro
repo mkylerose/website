@@ -1,0 +1,63 @@
+---
+import '@fontsource/vt323';
+import '@fontsource-variable/ibm-plex-sans';
+import '../styles/global.css';
+import CrtChrome from '../components/CrtChrome.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../lib/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Article pages get the sticky top bar; index pages use centered nav. */
+  header?: boolean;
+  article?: boolean;
+}
+
+const { title, header = false, article = false } = Astro.props;
+const description = Astro.props.description || SITE.description;
+const preview = new URL('/og.png', Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.name} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#191724" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:url" content={Astro.url.href} />
+    <meta property="og:image" content={preview} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href={Astro.url.href} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/index.xml" />
+    {
+      import.meta.env.PROD && (
+        <>
+          <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.analyticsId}`} />
+          <script is:inline define:vars={{ id: SITE.analyticsId }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag('js', new Date());
+            gtag('config', id);
+          </script>
+        </>
+      )
+    }
+  </head>
+  <body>
+    <CrtChrome />
+    {header && <SiteHeader />}
+    <slot />
+    <Footer />
+  </body>
+</html>

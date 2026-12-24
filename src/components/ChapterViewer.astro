@@ -1,0 +1,459 @@
+---
+// A chapter playing back through an old monitor. The intro types in, static
+// clears, the scene appears, and spots in the picture open short logs.
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+
+interface Props {
+  chapter: CollectionEntry<'chapters'>;
+}
+
+const { scene, sceneAlt, intro, lights, steam, hotspots } = Astro.props.chapter.data;
+
+const nums = (v: string) => v.trim().split(/\s+/).map(Number);
+const place = (v: string) => {
+  const [left, top, width, height] = nums(v);
+  return `left:${left}%;top:${top}%;width:${width}%;height:${height}%`;
+};
+// Sizes the picture inside a light's box so it lines up with the scene behind it.
+const align = (v: string) => {
+  const [left, top, width, height] = nums(v);
+  return (
+    `width:${10000 / width}%;height:${10000 / height}%;` +
+    `left:${(-left / width) * 100}%;top:${(-top / height) * 100}%`
+  );
+};
+const [steamX = 0, steamY = 0] = steam ? nums(steam) : [];
+
+// Overlapping boxes: smaller ones go on top so a mug beats the chair behind it.
+const area = (v: string) => nums(v)[2]! * nums(v)[3]!;
+const spots = [...hotspots].sort((a, b) => area(b.box) - area(a.box));
+
+// Every copy of the picture asks for the same file, so it downloads once.
+const picture = {
+  src: scene,
+  widths: [720, 1080, scene.width],
+  sizes: '(max-width: 960px) 100vw, 912px',
+  loading: 'eager' as const,
+};
+---
+
+<div class="viewer" data-viewer>
+  <div class="frame" style={`--ratio:${scene.width}/${scene.height}`}>
+    <Image {...picture} alt={sceneAlt} class="art" />
+
+    {
+      lights.map((l) => (
+        <div class:list={['light', l.kind]} style={place(l.box)} aria-hidden="true">
+          <Image {...picture} alt="" style={align(l.box)} />
+        </div>
+      ))
+    }
+
+    {lights.length > 0 && <div class="shadow" aria-hidden="true" />}
+
+    {
+      steam && (
+        <div class="steam" style={`left:${steamX}%;top:${steamY}%`} aria-hidden="true">
+          {Array.from({ length: 8 }, (_, i) => (
+            <i style={`--i:${i};--x:${(i % 4) * 0.38 - 0.2}cqw;--drift:${((i * 5) % 7) - 3}`} />
+          ))}
+        </div>
+      )
+    }
+
+    <canvas class="static" width="160" height="100" data-static aria-hidden="true"></canvas>
+
+    {
+      spots.map((h) => (
+        <button
+          type="button"
+          class="hotspot"
+          style={place(h.box)}
+          data-tag={h.tag}
+          data-text={h.text}
+          aria-label={h.tag.replace(/\.log$/, '').replaceAll('_', ' ').toLowerCase()}
+        />
+      ))
+    }
+
+    <button type="button" class="intro" data-intro>
+      <span class="intro-text"><span data-shown>{intro}</span><span class="rest" data-rest></span></span>
+      <span class="intro-hint" data-hint>click to continue<span class="cursor"></span></span>
+    </button>
+  </div>
+
+  <div class="popup" data-popup role="status" hidden>
+    <div class="popup-head">
+      <span data-popup-tag></span>
+      <button type="button" data-popup-close aria-label="Close">[x]</button>
+    </div>
+    <p data-popup-body></p>
+  </div>
+</div>
+
+<noscript>
+  <style is:inline>
+    .intro,
+    .hotspot {
+      display: none !important;
+    }
+  </style>
+</noscript>
+
+<style>
+  .viewer {
+    position: relative;
+    width: calc(100% - 20px);
+    margin-inline: auto;
+  }
+
+  /* The rounded corners belong to the monitor. Popups stay square. */
+  .frame {
+    position: relative;
+    display: grid;
+    aspect-ratio: var(--ratio);
+    container-type: inline-size;
+    border-radius: 14px;
+    /* clip, not hidden: hidden would stop a long intro from stretching the frame. */
+    overflow: clip;
+    background: #050505;
+    cursor: crosshair;
+    box-shadow:
+      0 0 0 6px #1a1a1a,
+      0 0 0 10px #050505,
+      0 20px 60px rgba(0, 0, 0, 0.75);
+  }
+
+  /* Scanlines and vignette. */
+  .frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.1) 0px,
+        rgba(0, 0, 0, 0.1) 1px,
+        transparent 2px,
+        transparent 3px
+      ),
+      radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.4) 100%);
+  }
+
+  .art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* A light brightens the picture's own pixels and fades out at its edges, so
+     there is no visible outline around it. */
+  .light {
+    position: absolute;
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse 42% 42% at center, #000 25%, transparent 100%);
+  }
+
+  .light :global(img) {
+    position: absolute;
+    max-width: none;
+  }
+
+  .flame {
+    animation: flame 2.4s ease-in-out infinite;
+  }
+
+  .screen {
+    animation: screen 1.6s ease-in-out infinite;
+  }
+
+  @keyframes flame {
+    0%, 100% { filter: brightness(1); }
+    9% { filter: brightness(1.22) saturate(1.08); }
+    18% { filter: brightness(0.95); }
+    27% { filter: brightness(1.15) saturate(1.05); }
+    42% { filter: brightness(1.26) saturate(1.1); }
+    51% { filter: brightness(1.03); }
+    62% { filter: brightness(1.18) saturate(1.06); }
+    72% { filter: brightness(0.96); }
+    84% { filter: brightness(1.24) saturate(1.08); }
+  }
+
+  @keyframes screen {
+    0%, 100% { filter: brightness(1); }
+    30% { filter: brightness(1.1) hue-rotate(3deg); }
+    55% { filter: brightness(1.02); }
+    75% { filter: brightness(1.13) hue-rotate(4deg); }
+  }
+
+  /* The room darkens as the flame dips. */
+  .shadow {
+    position: absolute;
+    inset: -2%;
+    z-index: 3;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, transparent 0%, rgba(0, 0, 0, 0.3) 70%, rgba(0, 0, 0, 0.45) 100%);
+    animation: shadow 4.8s ease-in-out infinite;
+  }
+
+  @keyframes shadow {
+    0%, 100% { opacity: 0.55; transform: none; }
+    21% { opacity: 0.35; transform: translate(1px, -1px); }
+    36% { opacity: 0.6; transform: translate(-1px, 1px); }
+    55% { opacity: 0.32; transform: translate(1px, 1px); }
+    80% { opacity: 0.58; transform: translate(-1px, 0); }
+  }
+
+  .steam {
+    position: absolute;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .steam i {
+    position: absolute;
+    left: var(--x);
+    width: 0.65cqw;
+    height: 0.85cqw;
+    border-radius: 50%;
+    background: rgba(240, 245, 245, 0.65);
+    filter: blur(0.16cqw);
+    opacity: 0;
+    animation: steam 3.4s ease-out calc(var(--i) * 0.42s) infinite;
+  }
+
+  @keyframes steam {
+    0% { opacity: 0; transform: scale(0.6); }
+    20% { opacity: 0.5; }
+    100% { opacity: 0; transform: translate(calc(var(--drift) * 0.25cqw), -5.6cqw) scale(1.5); }
+  }
+
+  .static {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    image-rendering: pixelated;
+    mix-blend-mode: screen;
+    opacity: 0.12;
+  }
+
+  .hotspot {
+    position: absolute;
+    z-index: 6;
+    appearance: none;
+    padding: 0;
+    background: none;
+    border: 1px dashed transparent;
+    cursor: pointer;
+  }
+
+  .hotspot:hover,
+  .hotspot:focus-visible,
+  .hotspot[aria-current] {
+    border-color: rgba(156, 207, 216, 0.55);
+  }
+
+  .popup {
+    position: absolute;
+    z-index: 7;
+    left: var(--sp-3);
+    right: var(--sp-3);
+    bottom: var(--sp-3);
+    max-width: 620px;
+    margin-inline: auto;
+    padding: var(--sp-3) var(--sp-4);
+    background: rgba(10, 8, 6, 0.94);
+    border: 2px solid var(--rp-hl-high);
+  }
+
+  .popup[hidden] {
+    display: none;
+  }
+
+  .popup-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    letter-spacing: 1px;
+    color: var(--signal-amber);
+  }
+
+  .popup-head button {
+    appearance: none;
+    margin: -8px -10px -8px 0;
+    padding: 10px;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: var(--rp-subtle);
+    cursor: pointer;
+  }
+
+  .popup-head button:hover {
+    color: var(--signal-amber);
+  }
+
+  .popup p {
+    margin: var(--sp-1) 0 0;
+    font-size: 21px;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  /* In the grid rather than absolute, so a long intro stretches a small frame
+     instead of being cut off. */
+  .intro {
+    z-index: 8;
+    appearance: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-4);
+    padding: clamp(18px, 4vw, 48px);
+    background: #050505;
+    border: 0;
+    font-family: var(--signal-font);
+    color: var(--signal-phosphor);
+    cursor: pointer;
+    transition: opacity 0.7s ease;
+  }
+
+  .intro[hidden] {
+    display: none;
+  }
+
+  .intro[data-fading] {
+    opacity: 0;
+  }
+
+  .intro-text {
+    max-width: 62ch;
+    font-size: clamp(19px, 2.6vw, 24px);
+    line-height: 1.4;
+    text-align: left;
+  }
+
+  /* Holds the space for text that hasn't typed in yet, so nothing jumps. */
+  .rest {
+    visibility: hidden;
+  }
+
+  .intro-hint {
+    font-size: 17px;
+    letter-spacing: 1.5px;
+    color: var(--rp-muted);
+  }
+
+  .intro-hint[data-waiting] {
+    visibility: hidden;
+  }
+
+  /* A phone-sized scene is too small to sit under a popup, so it goes below. */
+  @media (max-width: 640px) {
+    .popup {
+      position: static;
+      margin-top: 22px;
+    }
+  }
+</style>
+
+<script>
+  const viewer = document.querySelector<HTMLElement>('[data-viewer]');
+  if (viewer) {
+    const $ = <T extends HTMLElement>(s: string) => viewer.querySelector<T>(s)!;
+    const motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Intro: first click finishes the typing, the next one opens the scene.
+    const intro = $('[data-intro]');
+    const shown = $('[data-shown]');
+    const rest = $('[data-rest]');
+    const hint = $('[data-hint]');
+    const full = shown.textContent || '';
+    intro.setAttribute('aria-label', full + ' Continue to the scene.');
+    let typed = full.length;
+    let timer = 0;
+
+    const show = (n: number) => {
+      typed = n;
+      shown.textContent = full.slice(0, n);
+      rest.textContent = full.slice(n);
+      hint.toggleAttribute('data-waiting', n < full.length);
+      if (n >= full.length) window.clearInterval(timer);
+    };
+
+    if (motionOk) {
+      show(0);
+      timer = window.setInterval(() => show(typed + 1), 24);
+    }
+
+    // The scene can't be tabbed into while the intro covers it.
+    const spots = [...viewer.querySelectorAll<HTMLButtonElement>('.hotspot')];
+    spots.forEach((s) => (s.disabled = true));
+
+    intro.addEventListener('click', () => {
+      if (typed < full.length) return show(full.length);
+      intro.toggleAttribute('data-fading', true);
+      spots.forEach((s) => (s.disabled = false));
+      clearStatic();
+      window.setTimeout(() => (intro.hidden = true), motionOk ? 700 : 0);
+    });
+
+    // Static: a few soft lines that thin out as the scene appears, then a faint
+    // trace. Redrawn about six times a second so it never strobes.
+    const canvas = $<HTMLCanvasElement>('[data-static]');
+    const ctx = canvas.getContext('2d');
+    const clearStatic = () => {
+      if (!motionOk || !ctx) return;
+      const start = performance.now();
+      const draw = () => {
+        if (document.hidden) return;
+        const burst = Math.max(0, 1 - (performance.now() - start) / 2600);
+        canvas.style.opacity = String(0.12 + burst * 0.7);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const lines = 1 + Math.floor(Math.random() * (1 + burst * 4));
+        for (let i = 0; i < lines; i++) {
+          ctx.fillStyle = `rgba(255,255,255,${0.06 + Math.random() * 0.1 + burst * 0.25})`;
+          ctx.fillRect(0, Math.floor(Math.random() * canvas.height), canvas.width, 1);
+        }
+      };
+      draw();
+      window.setInterval(draw, 160);
+    };
+
+    // Logs: one open at a time.
+    const popup = $('[data-popup]');
+    let opener: HTMLButtonElement | undefined;
+    const close = () => {
+      if (popup.hidden) return;
+      popup.hidden = true;
+      opener?.removeAttribute('aria-current');
+      opener?.focus({ preventScroll: true });
+    };
+    spots.forEach((spot) =>
+      spot.addEventListener('click', () => {
+        opener?.removeAttribute('aria-current');
+        opener = spot;
+        spot.setAttribute('aria-current', 'true');
+        popup.hidden = false;
+        $('[data-popup-tag]').textContent = '> ' + spot.dataset.tag;
+        $('[data-popup-body]').textContent = spot.dataset.text || '';
+      })
+    );
+    $('[data-popup-close]').addEventListener('click', close);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+    });
+  }
+</script>

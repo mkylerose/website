@@ -1,0 +1,211 @@
+---
+// Photos live in src/assets/photos/<Category>/<file> — the folder is the
+// category, the filename becomes the caption. Astro optimizes each one.
+import { Image, getImage } from 'astro:assets';
+import { hasPhotos, photoFiles } from '../../lib/site';
+import Base from '../../layouts/Base.astro';
+import TypedCommand from '../../components/TypedCommand.astro';
+import PageNav from '../../components/PageNav.astro';
+import FilterTabs from '../../components/FilterTabs.astro';
+
+// The page only exists once there is a photo to show. Until then the menu links
+// to the photography site.
+export const getStaticPaths = () => (hasPhotos ? [{ params: { page: undefined } }] : []);
+
+const caption = (f: string) =>
+  f
+    .replace(/\.[a-z0-9]+$/i, '')
+    .replace(/^\d+[-_]?/, '')
+    .replace(/[-_]+/g, ' ')
+    .trim();
+
+const photos = Object.entries(photoFiles)
+  .map(([path, mod]) => {
+    const parts = path.split('/');
+    return {
+      category: parts[parts.length - 2],
+      file: parts[parts.length - 1],
+      caption: caption(parts[parts.length - 1]),
+      image: mod.default,
+    };
+  })
+  .sort((a, b) => a.file.localeCompare(b.file));
+
+const full = await Promise.all(
+  photos.map((r) => getImage({ src: r.image, width: Math.min(r.image.width, 1600) }))
+);
+
+const categories = [...new Set(photos.map((r) => r.category))];
+---
+
+<Base title="Photos — Kyle Rose" description="Photos by Kyle Rose.">
+  <main class="shell centered">
+    <TypedCommand command="ls ~/photos" />
+    <h1><span class="tilde">~</span>/photos</h1>
+    <p class="meta" data-count data-noun="photo" data-noun-plural="photos">
+      {photos.length} {photos.length === 1 ? 'photo' : 'photos'}
+    </p>
+    <PageNav />
+    <FilterTabs categories={categories} />
+
+            <div class="grid left">
+      {photos.map((r, i) => (
+        <figure data-category={r.category}>
+          <button type="button" class="plate" data-full={full[i].src} data-caption={r.caption}>
+            <Image src={r.image} alt={r.caption} widths={[240, 480, 720]} />
+          </button>
+          <figcaption>
+            <span>PHOTO {String(i + 1).padStart(2, '0')}</span>
+            <span class="tag">{r.category}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <p class="eof">[eof]<span class="cursor"></span></p>
+  </main>
+
+  <div class="lightbox" data-lightbox hidden>
+    <img data-lightbox-img src="" alt="" />
+    <p class="lb-caption" data-lightbox-caption></p>
+    <span class="lb-close">[x]</span>
+  </div>
+</Base>
+
+<style>
+  h1 {
+    margin: 10px 0 0;
+    font-size: clamp(34px, 9vw, 46px);
+    font-weight: 400;
+    line-height: 1;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-shadow: 0 0 16px var(--accent-glow-soft);
+  }
+
+  .meta {
+    margin: var(--sp-3) 0 0;
+  }
+
+  .grid {
+    border-top: var(--rule);
+    padding-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+    gap: var(--sp-4);
+  }
+
+  figure {
+    margin: 0;
+    background: var(--rp-surface);
+    border: 1px solid rgba(64, 61, 82, 0.95);
+    padding: var(--sp-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+
+  figure[hidden] {
+    display: none;
+  }
+
+  .plate {
+    aspect-ratio: 3 / 2;
+    background: var(--rp-base);
+    overflow: hidden;
+    appearance: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    display: block;
+    width: 100%;
+  }
+
+  .plate:hover :global(img) {
+    opacity: 0.82;
+  }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-3);
+    padding: 5vmin;
+    background: rgba(6, 5, 8, 0.94);
+    cursor: zoom-out;
+  }
+
+  .lightbox[hidden] {
+    display: none;
+  }
+
+  .lightbox img {
+    max-width: 100%;
+    max-height: 82vh;
+    object-fit: contain;
+    display: block;
+  }
+
+  .lb-caption {
+    margin: 0;
+    font-size: 17px;
+    letter-spacing: 1.5px;
+    color: var(--rp-muted);
+  }
+
+  .lb-close {
+    position: fixed;
+    top: 18px;
+    right: 20px;
+    font-size: 20px;
+    letter-spacing: 1.5px;
+    color: var(--signal-phosphor-dim);
+  }
+
+  .plate :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 16px;
+    letter-spacing: 1.5px;
+    color: var(--rp-muted);
+  }
+</style>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-lightbox]');
+  const img = document.querySelector<HTMLImageElement>('[data-lightbox-img]');
+  const cap = document.querySelector<HTMLElement>('[data-lightbox-caption]');
+
+  const close = () => {
+    if (!box) return;
+    box.hidden = true;
+    document.body.style.overflow = '';
+  };
+
+  document.addEventListener('click', (e) => {
+    const plate = (e.target as HTMLElement).closest<HTMLElement>('.plate[data-full]');
+    if (!plate || !box || !img) return;
+    img.src = plate.dataset.full || '';
+    img.alt = plate.dataset.caption || '';
+    if (cap) cap.textContent = plate.dataset.caption || '';
+    box.hidden = false;
+    document.body.style.overflow = 'hidden';
+  });
+
+  box?.addEventListener('click', close);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+  });
+</script>

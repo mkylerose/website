@@ -1,0 +1,245 @@
+/* Signal — global tokens and the few rules that cannot be scoped.
+   Terminal chrome colors are constant across the site; per-chapter tint comes
+   from the scene art itself, never a CSS overlay. */
+
+:root {
+  /* Rosé Pine, mapped onto Signal's token names */
+  --rp-base: #191724;
+  --rp-surface: #1f1d2e;
+  --rp-overlay: #26233a;
+  --rp-muted: #918dab; /* lighter than Rosé Pine's, so small text passes 4.5:1 */
+  --rp-subtle: #aaa6c3;
+  --rp-text: #e0def4;
+  --rp-love: #eb6f92;
+  --rp-gold: #f6c177;
+  --rp-rose: #ebbcba;
+  --rp-pine: #31748f;
+  --rp-foam: #9ccfd8;
+  --rp-iris: #c4a7e7;
+  --rp-hl-med: #403d52;
+  --rp-hl-high: #524f67;
+
+  /* One accent. Every glow derives from it, so they can never drift apart. */
+  --accent: var(--rp-foam);
+  --accent-glow-strong: color-mix(in oklab, var(--accent) 30%, transparent);
+  --accent-glow-soft: color-mix(in oklab, var(--accent) 20%, transparent);
+
+  --signal-void: var(--rp-base);
+  --signal-panel: var(--rp-surface);
+  --signal-phosphor: var(--rp-foam);
+  --signal-phosphor-dim: var(--rp-muted);
+  --signal-amber: var(--rp-gold);
+  --signal-ink: var(--rp-text);
+  --signal-alert: var(--rp-love);
+  --signal-font: 'VT323', ui-monospace, Menlo, Consolas, monospace;
+  /* Long reading only. Headings and menus stay in the pixel font. */
+  --prose-font: 'IBM Plex Sans Variable', system-ui, sans-serif;
+
+  /* Dense 4/8/14/18/24 scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 14px;
+  --sp-4: 18px;
+  --sp-5: 24px;
+
+  --rule: 1px dotted rgba(110, 106, 134, 0.45);
+  --shell: 720px;
+  --gutter: clamp(16px, 4vw, 24px);
+
+  /* CRT chrome strength. 0 turns the scanlines and vignette off entirely. */
+  --crt-intensity: 0.4;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--signal-void);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--signal-void);
+  color: var(--signal-ink);
+  font-family: var(--signal-font);
+  font-size: 22px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--rp-foam);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--rp-iris);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: rgba(196, 167, 231, 0.3);
+}
+
+img {
+  max-width: 100%;
+}
+
+/* VT323 renders "~" as something close to an N. Draw tildes in a fallback
+   mono face wherever a path is shown. */
+.tilde {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.62em;
+  vertical-align: 0.16em;
+  letter-spacing: 0;
+  margin-right: 0.02em;
+}
+
+.cursor {
+  display: inline-block;
+  width: 9px;
+  height: 15px;
+  background: var(--signal-phosphor);
+  vertical-align: baseline;
+  animation: cursor-blink 1.05s step-end infinite;
+}
+
+@keyframes cursor-blink {
+  0%,
+  49% { opacity: 1; }
+  50%,
+  100% { opacity: 0; }
+}
+
+/* Shared page shell */
+.shell {
+  width: 100%;
+  max-width: var(--shell);
+  margin: 0 auto;
+  padding: clamp(40px, 9vw, 72px) var(--gutter) 100px;
+}
+
+.centered {
+  text-align: center;
+}
+
+.left {
+  text-align: left;
+}
+
+.meta {
+  font-size: 16px;
+  letter-spacing: 1.5px;
+  color: var(--rp-muted);
+}
+
+.tag {
+  font-size: 16px;
+  letter-spacing: 1.5px;
+  color: var(--signal-amber);
+}
+
+.eof {
+  border-top: var(--rule);
+  padding: 16px 8px 0;
+  font-size: 16px;
+  letter-spacing: 1.5px;
+  color: var(--rp-muted);
+  text-align: left;
+}
+
+/* Markdown bodies rendered by Astro */
+.prose {
+  font-family: var(--prose-font);
+  font-size: 18px;
+  line-height: 1.7;
+  color: var(--rp-text);
+  text-wrap: pretty;
+}
+
+.prose > * + * {
+  margin-top: 22px;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-family: var(--signal-font);
+  font-weight: 400;
+  color: var(--rp-foam);
+  margin-bottom: 0;
+}
+
+.prose h2 { font-size: 30px; }
+.prose h3 { font-size: 26px; }
+.prose h4 { font-size: 23px; }
+
+.prose a { text-decoration: underline; text-underline-offset: 3px; }
+
+.empty {
+  margin: 0;
+  padding: 20px 8px;
+  border-top: var(--rule);
+  font-size: 19px;
+  color: var(--rp-subtle);
+}
+
+.prose code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--rp-overlay);
+  padding: 1px 5px;
+}
+
+.prose pre {
+  padding: var(--sp-3);
+  background: var(--rp-surface);
+  border: 1px solid var(--rp-hl-med);
+  overflow-x: auto;
+  font-size: 0.85em;
+  line-height: 1.45;
+}
+
+.prose pre code {
+  background: none;
+  padding: 0;
+}
+
+.prose blockquote {
+  margin: 0;
+  padding-left: var(--sp-3);
+  border-left: 2px solid var(--rp-hl-high);
+  color: var(--rp-subtle);
+}
+
+.prose hr {
+  border: 0;
+  border-top: var(--rule);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+
+/* Filter tabs hide rows via the hidden attribute; display rules would win otherwise. */
+[data-category][hidden] {
+  display: none !important;
+}

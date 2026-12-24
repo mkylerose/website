@@ -1,0 +1,39 @@
+---
+// Fixed scanline + vignette overlays. Both are pointer-transparent and sit
+// above everything — the "monitor," constant across every page.
+---
+
+<div class="scanlines" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<style>
+  .scanlines,
+  .vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .scanlines {
+    z-index: 90;
+    mix-blend-mode: multiply;
+    opacity: calc(var(--crt-intensity) * 0.6);
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.13) 0px,
+      rgba(0, 0, 0, 0.13) 1px,
+      transparent 2px,
+      transparent 3px
+    );
+  }
+
+  .vignette {
+    z-index: 91;
+    opacity: calc(0.12 + var(--crt-intensity) * 0.45);
+    background: radial-gradient(
+      ellipse at center,
+      rgba(255, 255, 255, 0.015) 0%,
+      rgba(0, 0, 0, 0.3) 100%
+    );
+  }
+</style>

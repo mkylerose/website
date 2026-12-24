@@ -1,0 +1,34 @@
+---
+// The centered inline nav that sits under each interior page's heading.
+// The current page is omitted rather than shown as a dead link.
+import { NAV } from '../lib/site';
+
+const links = [{ href: '/', label: 'home' }, ...NAV];
+const here = Astro.url.pathname;
+const shown = links.filter(
+  (l) => !(l.href === here || (l.href !== '/' && here.startsWith(l.href)))
+);
+---
+
+<nav class="pagenav">
+  {shown.map((l) => <a href={l.href}>&gt; {l.label}</a>)}
+</nav>
+
+<style>
+  .pagenav {
+    display: flex;
+    gap: var(--sp-5);
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 26px;
+    font-size: 19px;
+    letter-spacing: 0.5px;
+  }
+
+  .pagenav a {
+    color: var(--signal-phosphor);
+    padding: 8px 0;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+</style>
