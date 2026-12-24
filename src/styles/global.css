@@ -30,7 +30,7 @@
   --river: var(--slate);
   --bridge: var(--pale);
   --footing: #9db8a0;
-  --bank: #5d7a6b;
+  --bank: #536f66;
 
   --stripes: var(--night) 25%, var(--indigo) 25% 50%, var(--accent) 50% 75%, var(--leaf) 75%;
 
