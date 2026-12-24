@@ -4,6 +4,7 @@ import '@fontsource-variable/jost';
 import '../styles/global.css';
 import SiteNav from '../components/SiteNav.astro';
 import PosterArt from '../components/PosterArt.astro';
+import BackToTop from '../components/BackToTop.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../lib/site';
 
@@ -44,24 +45,37 @@ const home = Astro.url.pathname === '/';
       home && (
         <script is:inline>
           // The poster builds itself on a first visit. Any click, key or scroll
-          // finishes it. Add ?intro to the address to play it again.
+          // finishes it. The button on the poster, or ?intro, plays it again.
           (() => {
-            const again = location.search.includes('intro');
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const root = document.documentElement;
+            const events = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+            let timer;
+            const finish = () => {
+              clearTimeout(timer);
+              root.removeAttribute('data-intro');
+              events.forEach((e) => removeEventListener(e, finish));
+            };
+            const play = () => {
+              finish();
+              void root.offsetWidth; // lets the animations start over
+              root.setAttribute('data-intro', '');
+              events.forEach((e) => addEventListener(e, finish, { passive: true }));
+              timer = setTimeout(finish, 3200);
+            };
+
             let seen = true;
             try {
               seen = localStorage.getItem('intro') === 'seen';
               localStorage.setItem('intro', 'seen');
             } catch {}
-            if ((seen && !again) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-            const root = document.documentElement;
-            const events = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
-            const finish = () => {
-              root.removeAttribute('data-intro');
-              events.forEach((e) => removeEventListener(e, finish));
-            };
-            root.setAttribute('data-intro', '');
-            events.forEach((e) => addEventListener(e, finish, { passive: true }));
-            addEventListener('load', () => setTimeout(finish, 3200));
+            if (!seen || location.search.includes('intro')) play();
+
+            addEventListener('DOMContentLoaded', () => {
+              const button = document.querySelector('[data-replay]');
+              button.hidden = false;
+              button.addEventListener('click', play);
+            });
           })();
         </script>
       )
@@ -84,7 +98,10 @@ const home = Astro.url.pathname === '/';
     <header class:list={['poster', { home, strip: banner }]}>
       {home && <PosterArt class="scene" />}
       {banner && <PosterArt class="scene" viewBox="560 116 840 416" />}
-      <SiteNav />
+      <div class="bar">
+        <SiteNav />
+        {home && <button type="button" data-replay hidden>Replay<span> opening</span></button>}
+      </div>
       {
         home && (
           <div class="title">
@@ -101,6 +118,7 @@ const home = Astro.url.pathname === '/';
       </main>
       <Footer />
     </div>
+    <BackToTop />
   </body>
 </html>
 
@@ -121,6 +139,37 @@ const home = Astro.url.pathname === '/';
     inset: 0;
     width: 100%;
     height: 100%;
+  }
+
+  .bar {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .bar button {
+    flex: none;
+    min-height: 44px;
+    margin: 18px var(--margin) 0 0;
+    padding: 6px 16px;
+    border: 2px solid var(--pale);
+    background: var(--indigo);
+    color: var(--pale);
+    font: inherit;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .bar button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  @media (max-width: 480px) {
+    .bar button span {
+      display: none;
+    }
   }
 
   .title {

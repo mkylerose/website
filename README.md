@@ -57,4 +57,4 @@ menu, social links and analytics ID are in `src/lib/site.ts`.
 
 **Look:** colors and fonts are at the top of `src/styles/global.css`. The poster
 drawing and its opening animation are `src/components/PosterArt.astro`. The
-opening plays on a first visit. Add `?intro` to the address to see it again.
+opening plays on a first visit, or from the Replay button.

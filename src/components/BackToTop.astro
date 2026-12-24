@@ -1,0 +1,65 @@
+---
+// Shows up once the reader is most of a screen down the page.
+---
+
+<a href="#top" class="to-top" data-to-top hidden>
+  <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+    <path d="M10 17V4M4 10l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.5" />
+  </svg>
+  <span>Back to top</span>
+</a>
+
+<style>
+  .to-top {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 8px 18px 8px 14px;
+    background: var(--indigo);
+    color: var(--pale);
+    font-size: 18px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .to-top:hover {
+    background: var(--night);
+    color: var(--accent);
+  }
+
+  /* Icon only, so it covers less text on a phone. The label stays for screen readers. */
+  @media (max-width: 640px) {
+    .to-top {
+      right: 12px;
+      bottom: 12px;
+      width: 48px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+</style>
+
+<script>
+  const link = document.querySelector<HTMLElement>('[data-to-top]');
+  if (link) {
+    const update = () => {
+      link.hidden = scrollY < innerHeight * 0.8;
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+</script>
