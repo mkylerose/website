@@ -15,15 +15,24 @@ export const SOCIAL = [
   { label: 'RSS', href: '/index.xml' },
 ];
 
-export const BLOG_CATEGORIES = [
-  'Security Research',
-  'Human Computer Interaction',
-  'Side Content',
-] as const;
+// The shelves on the blog page. A shelf shows once it has a post. Each has a bookend
+// in components/Bookend.astro.
+export const BLOG_CATEGORIES = ['Security', 'School', 'Projects', 'Personal'] as const;
+export type BlogCategory = (typeof BLOG_CATEGORIES)[number];
 
 // The small posters a post can use. They are drawn in components/PostArt.astro.
 export const POST_ART = ['tent', 'computer', 'campfire', 'stones', 'bridge', 'bigfoot'] as const;
 export type PostArtName = (typeof POST_ART)[number];
+
+// Each drawing's sky, and the text color that reads on it.
+export const POST_SKY: Record<PostArtName, [sky: string, text: string]> = {
+  stones: ['var(--leaf)', 'var(--night)'],
+  campfire: ['var(--night)', 'var(--pale)'],
+  computer: ['var(--night)', 'var(--pale)'],
+  tent: ['var(--slate)', 'var(--pale)'],
+  bridge: ['var(--accent)', 'var(--night)'],
+  bigfoot: ['var(--moss)', 'var(--night)'],
+};
 
 // Photos sit in src/assets/photos/<Trip>/<file>.
 export const photoFiles = import.meta.glob<{ default: ImageMetadata }>(

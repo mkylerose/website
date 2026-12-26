@@ -1,7 +1,7 @@
 ---
 title: "Balance Isn’t What We Think It Is"
 date: 2025-10-21
-category: Side Content
+category: Personal
 art: stones
 description: "Trying to balance family, work, school, and health isn’t a system problem—it’s a human one. Balance isn’t about control; it’s about awareness and grace."
 ---

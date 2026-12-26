@@ -7,8 +7,18 @@ import { POST_ART, photoFiles } from './site';
 export const getPosts = async () =>
   (await getCollection('posts', ({ data }) => !data.draft))
     .sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf())
-    .map((post, i) => ({ ...post, art: post.data.art ?? POST_ART[i % POST_ART.length] }))
+    .map((post, i) => {
+      const words = (post.body ?? '').split(/\s+/).length;
+      return {
+        ...post,
+        art: post.data.art ?? POST_ART[i % POST_ART.length],
+        words,
+        minutes: `${Math.max(1, Math.round(words / 230))}\u00a0min\u00a0read`,
+      };
+    })
     .reverse();
+
+export type Post = Awaited<ReturnType<typeof getPosts>>[number];
 
 /** Projects grouped by category, in the order the files ask for. */
 export const getProjectGroups = async () => {

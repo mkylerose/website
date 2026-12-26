@@ -1,104 +1,26 @@
 ---
 import Base from '../../layouts/Base.astro';
-import FilterTabs from '../../components/FilterTabs.astro';
-import PostArt from '../../components/PostArt.astro';
+import Shelves from '../../components/Shelves.astro';
 import { getPosts } from '../../lib/content';
-import { BLOG_CATEGORIES, formatDate } from '../../lib/site';
 
 const posts = await getPosts();
 ---
 
 <Base
   title="Blog — Kyle Rose"
-  description="Writing on security research, human-computer interaction, and everything else."
+  description="Writing on security, school, projects, and everything else."
   banner="Blog"
 >
-  <FilterTabs categories={[...BLOG_CATEGORIES]} />
-  <div class="posts">
-    {
-      posts.map((post) => (
-        <article data-category={post.data.category}>
-          <div class="art">
-            <PostArt name={post.art} />
-          </div>
-          <div>
-            <h2><a href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
-            {post.data.description && <p>{post.data.description}</p>}
-            <p class="date">
-              {formatDate(post.data.date)} in {post.data.category}
-            </p>
-          </div>
-        </article>
-      ))
-    }
-  </div>
-  <p class="empty" data-empty hidden>No posts in this category yet.</p>
+  <script is:inline slot="head">
+    // Back from a post: start blank, and components/Shelves.astro shuts the book.
+    try {
+      const closed = JSON.parse(sessionStorage.getItem('book-closed'));
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (closed && Date.now() - closed.at < 5000 && !calm) {
+        document.documentElement.setAttribute('data-closing', '');
+        setTimeout(() => document.documentElement.removeAttribute('data-closing'), 3000);
+      }
+    } catch {}
+  </script>
+  <Shelves posts={posts} />
 </Base>
-
-<style>
-  .posts {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
-    gap: 56px 32px;
-  }
-
-  article {
-    position: relative;
-  }
-
-  .art {
-    aspect-ratio: 4 / 3;
-    margin-bottom: 20px;
-    overflow: hidden;
-  }
-
-  h2 {
-    font-size: 23px;
-    line-height: 1.25;
-    text-wrap: balance;
-  }
-
-  h2 a {
-    text-decoration: none;
-  }
-
-  /* The whole poster is part of the link. */
-  h2 a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-
-  article:hover h2 a {
-    text-decoration: underline;
-  }
-
-  p {
-    margin: 10px 0 0;
-    line-height: 1.45;
-  }
-
-  /* The newest post gets the full width. */
-  @media (min-width: 761px) {
-    article:first-child {
-      display: grid;
-      grid-column: 1 / -1;
-      grid-template-columns: 11fr 9fr;
-      gap: 40px;
-      align-items: center;
-    }
-
-    article:first-child .art {
-      margin: 0;
-    }
-
-    article:first-child h2 {
-      font-size: clamp(30px, 3.4vw, 42px);
-      line-height: 1.15;
-    }
-
-    article:first-child p {
-      margin-top: 16px;
-    }
-  }
-</style>

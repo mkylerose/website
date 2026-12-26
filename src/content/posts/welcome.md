@@ -1,7 +1,7 @@
 ---
 title: "Welcome"
 date: 2025-10-08
-category: Side Content
+category: Personal
 art: tent
 description: "Kicking off a quietly opinionated space for notes, projects, and photos."
 ---

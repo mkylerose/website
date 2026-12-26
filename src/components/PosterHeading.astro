@@ -11,6 +11,7 @@ const { title, note } = Astro.props;
   <div class="words">
     <h1>{title}</h1>
     <p>{note}</p>
+    <slot name="action" />
   </div>
   <div class="art"><slot /></div>
 </div>

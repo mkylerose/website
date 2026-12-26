@@ -1,0 +1,95 @@
+---
+// A full-width landscape that opens a post. Used for "up next" at the end of one.
+import PostArt from './PostArt.astro';
+import type { Post } from '../lib/content';
+import { POST_SKY, formatDate } from '../lib/site';
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const [sky, text] = POST_SKY[post.art];
+---
+
+<a
+  class:list={['band', 'stir', { dark: text === 'var(--pale)' }]}
+  href={`/posts/${post.id}/`}
+  style={`background: ${sky}; color: ${text}`}
+>
+  <div class="art"><PostArt name={post.art} wide /></div>
+  <div class="words">
+    <p>Up next</p>
+    <h2>{post.data.title}</h2>
+    {post.data.description && <p>{post.data.description}</p>}
+    <p class="when">{formatDate(post.data.date)}, {post.minutes}</p>
+  </div>
+</a>
+
+<style>
+  .band {
+    position: relative;
+    display: block;
+    min-height: 480px;
+    margin: 0 var(--margin);
+    overflow: hidden;
+    text-decoration: none;
+  }
+
+  .band:focus-visible {
+    outline-offset: -8px;
+  }
+
+  .dark:focus-visible {
+    outline-color: var(--accent);
+  }
+
+  .art :global(svg.wide) {
+    position: absolute;
+    right: 4%;
+    bottom: 0;
+    width: 640px;
+    height: 480px;
+  }
+
+  .words {
+    position: relative;
+    display: grid;
+    gap: 14px;
+    max-width: min(610px, 54%);
+    padding: 44px 0 230px var(--gutter);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  h2 {
+    font-size: clamp(34px, 4.2vw, 56px);
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+
+  .band:hover h2 {
+    text-decoration: underline;
+    text-decoration-thickness: 4px;
+    text-underline-offset: 7px;
+  }
+
+  .when {
+    font-size: 18px;
+  }
+
+  @media (max-width: 860px) {
+    .words {
+      max-width: none;
+      padding: 36px var(--gutter) 300px;
+    }
+
+    .art :global(svg.wide) {
+      right: 50%;
+      width: 380px;
+      height: 285px;
+      translate: 50%;
+    }
+  }
+</style>

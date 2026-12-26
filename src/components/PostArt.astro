@@ -1,22 +1,15 @@
 ---
 // The small poster that goes with a blog post. Pick one with "art:" at the top
 // of the post. To add another, draw it here and add its name to POST_ART in
-// lib/site.ts. Drawings are 400 by 300 and run past the edges, so they can be cropped.
-import type { PostArtName } from '../lib/site';
+// lib/site.ts. Drawings are 400 by 300 and run far past the sides, so they can be
+// cropped, or with "wide" stand at the right of a full-width band.
+import { POST_SKY, type PostArtName } from '../lib/site';
 
 interface Props {
   name: PostArtName;
+  wide?: boolean;
 }
-const { name } = Astro.props;
-
-const SKY: Record<PostArtName, string> = {
-  stones: 'var(--leaf)',
-  campfire: 'var(--night)',
-  computer: 'var(--night)',
-  tent: 'var(--slate)',
-  bridge: 'var(--accent)',
-  bigfoot: 'var(--moss)',
-};
+const { name, wide = false } = Astro.props;
 
 const fir = ([x, y, h]: number[]) =>
   `M${x},${y - h} l${h * 0.17},${h * 0.4} h${-h * 0.08} l${h * 0.17},${h * 0.5} h${-h * 0.52} l${h * 0.17},${-h * 0.5} h${-h * 0.08} Z`;
@@ -25,15 +18,15 @@ const dots = (points: number[][]) => points.map(([x, y]) => `M${x},${y} h0.1`).j
 const stars = dots([
   [22, 40], [58, 92], [84, 24], [118, 62], [150, 20], [246, 26], [282, 58], [322, 22], [348, 84], [380, 44],
   [-40, 60], [-90, 30], [440, 70], [486, 28], [36, 140], [368, 132],
-]);
+].filter(([x]) => !wide || x > 90)); // clear of the title on a wide band
 ---
 
-<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={`background: ${SKY[name]}`}>
+<svg class:list={{ wide }} viewBox="0 0 400 300" preserveAspectRatio={wide ? 'xMidYMax meet' : 'xMidYMid slice'} aria-hidden="true" style={wide ? undefined : `background: ${POST_SKY[name][0]}`}>
   {name === 'stones' && (
     <>
       <circle cx="200" cy="128" r="104" fill="var(--accent)" />
-      <path d="M-200,214 C-60,150 40,168 120,196 C220,226 330,150 600,190 V400 H-200 Z" fill="var(--moss)" />
-      <path d="M-200,236 H600 V400 H-200 Z" fill="var(--slate)" />
+      <path d="M-1800,214 H-200 C-60,150 40,168 120,196 C220,226 330,150 600,190 H2000 V400 H-1800 Z" fill="var(--moss)" />
+      <path d="M-1800,236 H2000 V400 H-1800 Z" fill="var(--slate)" />
       <path class="water" d="M20,258 q14,-6 28,0 t28,0 M300,252 q14,-6 28,0 t28,0 M52,282 q14,-6 28,0 t28,0 M330,280 q14,-6 28,0 t28,0" fill="none" stroke="var(--pale)" stroke-width="3" stroke-linecap="round" />
       <path d="M124,262 C122,236 156,226 204,226 C256,226 282,238 280,260 C278,278 128,280 124,262 Z" fill="var(--night)" />
       <path d="M150,212 C150,194 178,188 212,190 C246,191 262,202 258,216 C254,230 154,230 150,212 Z" fill="var(--pale)" />
@@ -46,11 +39,11 @@ const stars = dots([
   {name === 'campfire' && (
     <>
       <path d={stars} stroke="var(--pale)" stroke-width="4" stroke-linecap="round" />
-      <path d="M-200,300 V200 L-60,150 L70,190 L190,128 L330,184 L450,140 L600,190 V300 Z" fill="var(--indigo)" />
+      <path d="M-1800,300 V200 H-200 L-60,150 L70,190 L190,128 L330,184 L450,140 L600,190 H2000 V300 Z" fill="var(--indigo)" />
       <circle cx="200" cy="206" r="128" fill="var(--accent)" opacity="0.16" />
       <circle cx="200" cy="206" r="88" fill="var(--accent)" opacity="0.24" />
       <path d={firs([[30, 246, 130], [76, 248, 96], [330, 248, 104], [376, 246, 142], [-30, 246, 110], [440, 246, 120]])} fill="var(--bank)" />
-      <path d="M-200,242 C0,232 120,250 200,250 C300,250 420,234 600,242 V400 H-200 Z" fill="var(--bank)" />
+      <path d="M-1800,242 H-200 C0,232 120,250 200,250 C300,250 420,234 600,242 H2000 V400 H-1800 Z" fill="var(--bank)" />
       <path d="M96,238 h38 v26 q-19,8 -38,0 Z M266,238 h38 v26 q-19,8 -38,0 Z" fill="var(--slate)" />
       <path d="M96,238 a19,6 0 0 1 38,0 a19,6 0 0 1 -38,0 Z M266,238 a19,6 0 0 1 38,0 a19,6 0 0 1 -38,0 Z" fill="var(--leaf)" />
       <path class="fire" d="M200,120 C210,150 244,170 240,212 C238,240 220,254 200,254 C178,254 160,240 160,212 C160,194 168,184 176,172 C180,184 186,186 190,182 C198,168 192,144 200,120 Z" fill="var(--accent)" />
@@ -64,12 +57,11 @@ const stars = dots([
       <circle cx="200" cy="150" r="148" fill="var(--moss)" />
       <circle cx="200" cy="150" r="108" fill="var(--leaf)" />
       <path d={stars} stroke="var(--pale)" stroke-width="4" stroke-linecap="round" />
-      <path d="M-200,262 C-40,232 90,226 200,226 C320,226 440,236 600,262 V400 H-200 Z" fill="var(--bank)" />
+      <path d="M-1800,262 H-200 C-40,232 90,226 200,226 C320,226 440,236 600,262 H2000 V400 H-1800 Z" fill="var(--bank)" />
       <path d="M116,72 H284 L292,82 V204 L284,212 H116 L108,204 V82 Z" fill="var(--pale)" stroke="var(--night)" stroke-width="6" stroke-linejoin="round" />
       <path d="M160,212 H240 L252,234 H148 Z" fill="var(--footing)" stroke="var(--night)" stroke-width="6" stroke-linejoin="round" />
       <path d="M130,92 H270 V184 H130 Z" fill="var(--indigo)" stroke="var(--night)" stroke-width="6" stroke-linejoin="round" />
-      <clipPath id="screen"><path d="M133,95 H267 V178 H133 Z" /></clipPath>
-      <g clip-path="url(#screen)"><path class="sun" d="M180,112 h40 v10 h10 v20 h10 v38 h-80 v-38 h10 v-20 h10 Z" fill="var(--accent)" /></g>
+      <svg class="screen" x="133" y="95" width="134" height="83" viewBox="133 95 134 83"><path class="sun" d="M180,112 h40 v10 h10 v20 h10 v38 h-80 v-38 h10 v-20 h10 Z" fill="var(--accent)" /></svg>
       <path d="M133,181 v-9 h12 v-10 h12 v-10 h12 v-10 h12 v-10 h24 v10 h12 v10 h12 v10 h12 v10 h14 v9 Z" fill="var(--night)" />
       <path d="M181,142 v-10 h24 v10 h12 v10 h-12 v-8 h-12 v8 h-12 Z" fill="var(--pale)" />
       <path class="lamp" d="M252,198 h18" stroke="var(--accent)" stroke-width="6" />
@@ -82,10 +74,10 @@ const stars = dots([
       <circle cx="292" cy="92" r="58" fill="var(--pale)" />
       <path d="M272,74 h0.1 M306,104 h0.1" stroke="var(--footing)" stroke-width="18" stroke-linecap="round" />
       <path d="M312,68 h0.1 M280,116 h0.1" stroke="var(--footing)" stroke-width="10" stroke-linecap="round" />
-      <path d={dots([[30, 44], [70, 84], [112, 30], [160, 66], [196, 28], [376, 30], [-40, 50], [450, 60]])} stroke="var(--pale)" stroke-width="4" stroke-linecap="round" />
-      <path d="M-200,250 C-40,180 60,176 160,196 C260,216 380,176 600,196 V400 H-200 Z" fill="var(--indigo)" />
+      <path d={dots([[30, 44], [70, 84], [112, 30], [160, 66], [196, 28], [376, 30], [-40, 50], [450, 60]].filter(([x]) => !wide || x > 90))} stroke="var(--pale)" stroke-width="4" stroke-linecap="round" />
+      <path d="M-1800,250 H-200 C-40,180 60,176 160,196 C260,216 380,176 600,196 H2000 V400 H-1800 Z" fill="var(--indigo)" />
       <path d={firs([[34, 244, 120], [78, 246, 86], [330, 246, 92], [372, 246, 126], [-20, 246, 96], [430, 246, 100]])} fill="var(--night)" />
-      <path d="M-200,250 C0,234 140,242 600,250 V400 H-200 Z" fill="var(--night)" />
+      <path d="M-1800,250 H-200 C0,234 140,242 600,250 H2000 V400 H-1800 Z" fill="var(--night)" />
       <path d="M158,118 L262,130 L322,252 L236,262 Z" fill="var(--moss)" />
       <path d="M158,118 L236,262 H80 Z" fill="var(--leaf)" />
       <path class="glow" d="M158,152 L194,262 H122 Z" fill="var(--accent)" />
@@ -97,10 +89,10 @@ const stars = dots([
   {name === 'bridge' && (
     <>
       <circle cx="200" cy="140" r="96" fill="var(--pale)" />
-      <path d="M-200,230 L-40,176 L60,196 L170,160 L300,208 L420,170 L600,214 V400 H-200 Z" fill="var(--moss)" />
-      <path d="M-200,236 H600 V400 H-200 Z" fill="var(--slate)" />
+      <path d="M-1800,230 H-200 L-40,176 L60,196 L170,160 L300,208 L420,170 L600,214 H2000 V400 H-1800 Z" fill="var(--moss)" />
+      <path d="M-1800,236 H2000 V400 H-1800 Z" fill="var(--slate)" />
       <path class="water" d="M30,262 q14,-6 28,0 t28,0 M172,270 q14,-6 28,0 t28,0 M310,260 q14,-6 28,0 t28,0 M90,286 q14,-6 28,0 t28,0 M250,288 q14,-6 28,0 t28,0" fill="none" stroke="var(--leaf)" stroke-width="3" stroke-linecap="round" />
-      <path d="M-200,190 H600 V204 H-200 Z" fill="var(--night)" />
+      <path d="M-1800,190 H2000 V204 H-1800 Z" fill="var(--night)" />
       <path d="M-60,190 Q50,180 100,72 Q200,280 300,72 Q350,180 460,190" fill="none" stroke="var(--night)" stroke-width="6" />
       <path d="M130,122 V190 M150,148 V190 M170,166 V190 M230,166 V190 M250,148 V190 M270,122 V190 M76,112 V190 M54,138 V190 M324,112 V190 M346,138 V190" stroke="var(--night)" stroke-width="3" />
       {[100, 300].map((x) => (
@@ -124,16 +116,20 @@ const stars = dots([
         <circle cx="107.5" cy="32" r="4.6"/>
       </g>
       </g>
-      <path d="M-200,262 C-20,226 120,238 220,246 C330,254 440,232 600,252 V400 H-200 Z" fill="var(--slate)" />
+      <path d="M-1800,262 H-200 C-20,226 120,238 220,246 C330,254 440,232 600,252 H2000 V400 H-1800 Z" fill="var(--slate)" />
     </>
   )}
 </svg>
 
 <style>
-  svg {
+  svg:not(.screen) {
     display: block;
     width: 100%;
     height: 100%;
+  }
+
+  .wide {
+    overflow: visible;
   }
 
   /* Still by default. Each drawing stirs while its post is pointed at or tabbed
@@ -153,7 +149,7 @@ const stars = dots([
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    :global(:is(article:hover, article:has(:focus-visible), .heading)) {
+    :global(:is(.stir:hover, .stir:focus-visible, .heading)) {
       & .stone {
         animation: wobble 1.6s ease-in-out var(--times, infinite);
       }

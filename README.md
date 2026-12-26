@@ -24,12 +24,17 @@ fails the build, so a mistake never reaches the live site.
 ---
 title: "My post"
 date: 2027-01-15
-category: Security Research   # or Human Computer Interaction, or Side Content
+category: Security            # or School, Projects, Personal
 description: "One line shown in the list and in link previews."
 art: campfire                 # or tent, computer, stones, bridge, bigfoot
 draft: true                   # remove when it's ready
 ---
 ```
+
+`category` picks the shelf on the blog page. A shelf shows once it has a post, and the
+one with the newest post comes first. Longer posts make thicker books. To add a shelf,
+add its name to `BLOG_CATEGORIES` in `src/lib/site.ts` and draw its bookend in
+`src/components/Bookend.astro`.
 
 `art` picks the small poster shown with the post. Leave it out and the post takes
 the next one in turn. They are drawn in `src/components/PostArt.astro`.

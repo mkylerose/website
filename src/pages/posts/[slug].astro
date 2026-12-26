@@ -3,34 +3,226 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PosterHeading from '../../components/PosterHeading.astro';
 import PostArt from '../../components/PostArt.astro';
-import { getPosts } from '../../lib/content';
+import PostBand from '../../components/PostBand.astro';
+import { getPosts, type Post } from '../../lib/content';
 import { formatDate } from '../../lib/site';
 
 export async function getStaticPaths() {
-  return (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
+  const posts = await getPosts();
+  // After the oldest post, "up next" goes back to the newest.
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, next: posts[(i + 1) % posts.length] },
+  }));
 }
 
-const { post } = Astro.props;
+interface Props {
+  post: Post;
+  next: Post;
+}
+const { post, next } = Astro.props;
 const { Content } = await render(post);
 ---
 
 <Base title={`${post.data.title} — Kyle Rose`} description={post.data.description} article>
+  <script is:inline slot="head">
+    // Arriving from the shelf: the open book's blank page fades into the post.
+    try {
+      if (sessionStorage.getItem('book-opened')) {
+        sessionStorage.removeItem('book-opened');
+        document.documentElement.setAttribute('data-opened', '');
+      }
+    } catch {}
+  </script>
+  {/* From one post to the next, the drawing you clicked grows into place. On only while
+      arriving, or leaving for the next post: other pages have no part in it. */}
+  <style is:inline slot="head" id="grow" media="(prefers-reduced-motion: no-preference)">
+    @view-transition {
+      navigation: auto;
+    }
+  </style>
+  <script is:inline slot="head">
+    addEventListener('pagereveal', (e) => {
+      const off = () => (document.getElementById('grow').disabled = true);
+      if (e.viewTransition) e.viewTransition.finished.then(off, off);
+      else off();
+    });
+  </script>
   <PosterHeading
     slot="poster"
     title={post.data.title}
-    note={`${formatDate(post.data.date)} in ${post.data.category}`}
+    note={`${formatDate(post.data.date)} in ${post.data.category}, ${post.minutes}`}
   >
     <PostArt name={post.art} />
+    <a class="close" slot="action" href="/posts/" data-close>Close the book</a>
   </PosterHeading>
-  <article class="prose">
+  <div class="progress" data-progress aria-hidden="true"></div>
+  <article class="prose" data-post={post.id}>
     <Content />
   </article>
-  <p class="back"><a href="/posts/">All posts</a></p>
+  <p class="end"><a href="/posts/" data-close>Close the book</a></p>
+  {
+    next.id !== post.id && (
+      <nav slot="end" aria-label="Up next">
+        <PostBand post={next} />
+      </nav>
+    )
+  }
 </Base>
 
 <style>
-  .back {
-    margin: 56px 0 0;
+  .close {
+    align-self: flex-start;
+    display: inline-block;
+    margin-top: 24px;
+    padding: 6px 16px;
+    border: 2px solid;
+    font-size: 18px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .close:hover {
+    color: var(--accent);
+  }
+
+  .end {
+    margin: 56px 0 96px;
     font-weight: 500;
   }
+
+  .end a {
+    display: inline-block;
+    padding: 8px 0;
+  }
+
+  /* The side stripes start faint and fill with color as you read. */
+  :global(.sheet:has([data-progress]))::before {
+    opacity: 0.22;
+  }
+
+  .progress {
+    position: absolute;
+    top: 0;
+    left: 64px;
+    width: 112px;
+    height: 100%;
+    background: linear-gradient(90deg, var(--stripes));
+    clip-path: inset(0 0 calc(100% - var(--read, 0) * 100%) 0);
+  }
+
+  @media (max-width: 1000px) {
+    :global(.sheet:has([data-progress]))::before {
+      height: 16px;
+    }
+
+    /* A bar that stays at the top of the screen. */
+    .progress {
+      position: sticky;
+      z-index: 5;
+      left: 0;
+      width: auto;
+      height: 16px;
+      margin: -80px calc(var(--margin) - var(--gutter)) 64px;
+      background: linear-gradient(var(--stripes));
+      clip-path: inset(0 calc(100% - var(--read, 0) * 100%) 0 0);
+    }
+  }
 </style>
+
+<style is:global>
+  .book-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: var(--pale);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-opened] body {
+      animation: page-in 0.3s ease-out;
+    }
+
+    .heading .art {
+      view-transition-name: post-art;
+    }
+
+    ::view-transition-group(post-art) {
+      animation-duration: 0.5s;
+    }
+  }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  const post = document.querySelector<HTMLElement>('[data-post]')!;
+  const progress = document.querySelector<HTMLElement>('[data-progress]')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const update = () => {
+    const { top, height } = post.getBoundingClientRect();
+    const read = (innerHeight * 0.75 - top) / height;
+    progress.style.setProperty('--read', String(Math.min(1, Math.max(0, read))));
+  };
+  update();
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+
+  // The shelf puts this book away if it is the next page to open, by any route.
+  addEventListener('pagehide', () => {
+    try {
+      sessionStorage.setItem('book-closed', JSON.stringify({ id: post.dataset.post, at: Date.now() }));
+    } catch {}
+  });
+
+  // The page goes blank before the shelf takes over and shuts the book.
+  let veil: HTMLElement | undefined;
+  const close = async () => {
+    if (veil) return;
+    if (!calm.matches) {
+      veil = document.createElement('div');
+      veil.className = 'book-veil';
+      document.body.append(veil);
+      await veil.animate([{ opacity: 0 }, { opacity: 1 }], 200).finished.catch(() => {});
+    }
+    location.href = '/posts/';
+  };
+  const plain = (e: MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button);
+
+  for (const link of document.querySelectorAll<HTMLElement>('[data-close], nav a[href="/posts/"]')) {
+    link.addEventListener('click', (e) => {
+      if (!plain(e)) return;
+      e.preventDefault();
+      close();
+    });
+  }
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+  });
+
+  const heading = document.querySelector<HTMLElement>('.heading .art')!;
+  const band = document.querySelector<HTMLElement>('.band');
+  const grow = document.querySelector<HTMLStyleElement>('#grow')!;
+  band?.addEventListener('click', (e) => {
+    if (!plain(e) || calm.matches) return;
+    grow.disabled = false;
+    void getComputedStyle(band).color; // applies it before the page is left
+    heading.style.viewTransitionName = 'none';
+    band.querySelector<HTMLElement>('.art')!.style.setProperty('view-transition-name', 'post-art');
+  });
+
+  // Coming back to this page with the browser's buttons can restore it as it was left.
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    veil?.remove();
+    veil = undefined;
+    grow.disabled = true;
+    heading.style.viewTransitionName = '';
+    band?.querySelector<HTMLElement>('.art')?.style.removeProperty('view-transition-name');
+  });
+</script>
