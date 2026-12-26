@@ -11,13 +11,17 @@ interface Props {
 }
 const { trips } = Astro.props;
 
+// Turn on for a strip of every photo under the open map, and a button to the
+// trip's page of photos. Off, a photo without a place isn't on the Photos page.
+const SHOW_ALL = false;
+
 const places = await Promise.all(
   trips.map(async (trip) => ({
     ...trip,
     href: `/photos/${trip.slug}/`,
     dots: trip.photos.flatMap(({ spot }) => (spot ? [`M${spot.map(Math.round)}h.01`] : [])).join(''),
     photos: await Promise.all(
-      trip.photos.map(async ({ image, caption, place, spot }) => ({
+      trip.photos.filter(({ spot }) => SHOW_ALL || spot).map(async ({ image, caption, place, spot }) => ({
         image,
         caption,
         place,
@@ -90,7 +94,7 @@ const places = await Promise.all(
     </svg>
   </div>
 
-  <dialog class="detail" aria-labelledby="map-title" data-detail>
+  <dialog class:list={['detail', { 'with-strip': SHOW_ALL }]} aria-labelledby="map-title" data-detail>
     <svg aria-hidden="true">
       <g data-world>
         <path class="around" />
@@ -113,13 +117,13 @@ const places = await Promise.all(
     <div class="top">
       <button type="button" class="button" data-back data-fixed>All places</button>
       <h2 id="map-title" data-title></h2>
-      <a class="button" href="/photos/" data-grid data-fixed>See all as a grid</a>
+      <a class="button" href="/photos/" data-grid data-fixed hidden={!SHOW_ALL}>See all as a grid</a>
     </div>
     <div class="zoom" data-zoom data-fixed>
       <button type="button" class="button" value="1.7" aria-label="Zoom in">+</button>
       <button type="button" class="button" value="0.59" aria-label="Zoom out">−</button>
     </div>
-    <div class="strip" data-strip data-fixed></div>
+    <div class="strip" data-strip data-fixed hidden={!SHOW_ALL}></div>
   </dialog>
   <PhotoViewer label="Photos" />
 </div>
@@ -345,6 +349,15 @@ const places = await Promise.all(
     user-select: none;
     -webkit-user-select: none;
     cursor: grab;
+    --strip: 0px;
+  }
+
+  .with-strip {
+    --strip: 108px;
+  }
+
+  .detail [hidden] {
+    display: none;
   }
 
   .detail:active {
@@ -541,7 +554,7 @@ const places = await Promise.all(
   .zoom {
     position: absolute;
     right: 20px;
-    bottom: 128px;
+    bottom: calc(var(--strip) + 20px);
     display: grid;
     gap: 6px;
   }
@@ -618,6 +631,10 @@ const places = await Promise.all(
   }
 
   @media (max-width: 759px) {
+    .with-strip {
+      --strip: 86px;
+    }
+
     .top {
       inset: 10px 10px auto;
       flex-wrap: wrap;
@@ -631,7 +648,7 @@ const places = await Promise.all(
 
     .zoom {
       right: 10px;
-      bottom: 100px;
+      bottom: calc(var(--strip) + 14px);
     }
 
     .zoom.away {
@@ -648,7 +665,7 @@ const places = await Promise.all(
 
     /* The photo sits along the bottom, with its point above it. */
     .card {
-      inset: auto 10px 96px;
+      inset: auto 10px calc(var(--strip) + 10px);
       touch-action: none;
       animation: rise 0.28s ease-out;
     }

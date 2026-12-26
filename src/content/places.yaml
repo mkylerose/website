@@ -4,7 +4,7 @@
 #   at: latitude, longitude   (right-click the spot in Google Maps to copy it)
 #   name: what the map calls it
 #
-# A photo that isn't listed still shows with its trip, just not on the map.
+# A photo that isn't listed isn't on the Photos page, only on its trip's own page.
 # These are public, so use a landmark or town rather than a home address.
 
 {}

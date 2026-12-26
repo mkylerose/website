@@ -23,7 +23,7 @@ const { trips, heading: Heading = 'h2' } = Astro.props;
           )}
         </div>
         <div class="label">
-          <Heading><a href={`/photos/${trip.slug}/`}>{trip.name}</a></Heading>
+          <Heading><a href={trip.map ? `/photos/#${trip.slug}` : `/photos/${trip.slug}/`}>{trip.name}</a></Heading>
         </div>
       </article>
     ))

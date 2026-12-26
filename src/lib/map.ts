@@ -78,12 +78,12 @@ export const startPhotoMap = (page: HTMLElement) => {
   // ---- Size and position ----
 
   const isPhone = () => innerWidth < 760;
-  /** Screen space, and how much of it the title and photo strip take. */
+  /** Screen space, and how much of it the title, and the photo strip if it's on, take. */
   const space = () => ({
     w: document.documentElement.clientWidth,
     h: innerHeight,
     top: isPhone() ? 100 : 68,
-    bottom: isPhone() ? 86 : 108,
+    bottom: strip.offsetHeight || 28,
   });
   const fit = ([left, top, right, bottom]: number[] = [0, 0, map.width, map.height]): View => {
     const s = space();

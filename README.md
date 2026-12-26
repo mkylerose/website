@@ -62,8 +62,9 @@ Trip folder/file-name.jpg:
   name: Name of the place
 ```
 
-A photo that isn't listed there still shows with its trip. A name that doesn't match
-a photo fails the build. The places are public, so pick a landmark or town, not a
+A photo that isn't listed there doesn't show on the Photos page. It is only on the
+trip's own page, like `/photos/iceland/`, which nothing links to when the trip has a
+map. A name that doesn't match a photo fails the build. The places are public, so pick a landmark or town, not a
 home address.
 
 Iceland, Philippines, Korea, Portland, Hawaii, Canadian Rockies and Pacific
@@ -74,6 +75,9 @@ and run that.
 
 This repository is public, so strip location data from originals before adding
 them. The copies on the site have it removed, but the files here would not.
+
+To bring back the strip of all photos under each map, and the button to the trip's
+own page, set `SHOW_ALL` to `true` in `src/components/PhotoMap.astro`.
 
 **About:** the text is `src/content/about.md` and the photo is `src/assets/kyle.jpg`.
 
