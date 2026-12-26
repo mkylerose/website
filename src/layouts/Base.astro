@@ -318,6 +318,15 @@ const home = Astro.url.pathname === '/';
     }
   }
 
+  .gallery .poster {
+    background: none;
+    color: inherit;
+  }
+
+  .gallery .poster :global(h1) {
+    color: inherit;
+  }
+
   .gallery .sheet {
     padding: 0 var(--gutter);
   }
