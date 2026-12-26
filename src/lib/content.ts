@@ -32,7 +32,7 @@ const caption = (file: string) => {
 };
 
 // Trips with a drawing in components/TripArt.astro.
-const TRIP_ART = ['iceland', 'philippines', 'korea', 'portland'];
+const TRIP_ART = ['iceland', 'philippines', 'korea', 'portland', 'rockies', 'hawaii', 'northwest'];
 
 /** One trip per folder in src/assets/photos/, A to Z, photos in filename order. */
 export const getTrips = () => {
