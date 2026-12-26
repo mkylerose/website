@@ -2,13 +2,12 @@
 import Base from '../layouts/Base.astro';
 import TripPosters from '../components/TripPosters.astro';
 import ProjectPanel from '../components/ProjectPanel.astro';
-import { getNow, getPosts, getProjectGroups, getTrips } from '../lib/content';
+import { getPosts, getProjectGroups, getTrips } from '../lib/content';
 import { SITE, formatDate } from '../lib/site';
 
 const [lead, ...rest] = await getPosts();
 const groups = await getProjectGroups();
 const trips = getTrips();
-const now = await getNow();
 ---
 
 <Base title={SITE.name}>
@@ -51,22 +50,6 @@ const now = await getNow();
         <h2>Photos</h2>
         <TripPosters trips={trips.slice(0, 3)} heading="h3" />
         {trips.length > 3 && <p class="all"><a href="/photos/">All trips</a></p>}
-      </section>
-    )
-  }
-
-  {
-    now.length > 0 && (
-      <section>
-        <h2>Currently</h2>
-        <dl>
-          {now.map((n) => (
-            <div>
-              <dt>{n.label}</dt>
-              <dd>{n.value}</dd>
-            </div>
-          ))}
-        </dl>
       </section>
     )
   }
@@ -124,24 +107,5 @@ const now = await getNow();
   .all {
     margin: 28px 0 0;
     font-weight: 500;
-  }
-
-  dl {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-    gap: 24px 32px;
-    margin: 0;
-  }
-
-  dt {
-    font-size: 18px;
-    color: var(--ink-soft);
-  }
-
-  dd {
-    margin: 0;
-    font-size: 23px;
-    font-weight: 500;
-    line-height: 1.35;
   }
 </style>

@@ -30,10 +30,4 @@ const projects = defineCollection({
   }),
 });
 
-// One file, one "Label: thing" bullet per line under Currently on the home page.
-const now = defineCollection({
-  loader: glob({ base: './src/content/now', pattern: '**/*.md' }),
-  schema: z.looseObject({}),
-});
-
-export const collections = { posts, projects, now };
+export const collections = { posts, projects };

@@ -1,4 +1,4 @@
-import { getCollection, getEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 import { POST_ART, photoFiles } from './site';
 
 /** Posts, newest first. One without "art:" takes the next poster in turn, counted
@@ -60,12 +60,3 @@ export type Trip = ReturnType<typeof getTrips>[number];
 
 export const countPhotos = ({ photos }: Trip) =>
   photos.length === 1 ? '1 photo' : `${photos.length} photos`;
-
-/** The "currently" lines, split at the first colon. */
-export const getNow = async () => {
-  const body = (await getEntry('now', 'now'))?.body ?? '';
-  return [...body.matchAll(/^\s*[-*]\s+([^:\n]+):\s*(.+)$/gm)].map(([, label, value]) => ({
-    label: label.trim(),
-    value: value.trim(),
-  }));
-};

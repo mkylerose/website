@@ -61,8 +61,7 @@ them. The copies on the site have it removed, but the files here would not.
 
 **About:** the text is `src/content/about.md` and the photo is `src/assets/kyle.jpg`.
 
-**Home page:** the lines under Currently are `src/content/now/now.md`. The one-liner,
-menu, social links and analytics ID are in `src/lib/site.ts`.
+**Home page:** the one-liner, menu, social links and analytics ID are in `src/lib/site.ts`.
 
 **Look:** colors and fonts are at the top of `src/styles/global.css`. The poster
 drawing and its opening animation are `src/components/PosterArt.astro`. The
