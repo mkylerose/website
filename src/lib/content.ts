@@ -1,4 +1,5 @@
 import { getCollection } from 'astro:content';
+import type { TripMap } from './map';
 import { POST_ART, photoFiles } from './site';
 
 /** Posts, newest first. One without "art:" takes the next poster in turn, counted
@@ -34,8 +35,20 @@ const caption = (file: string) => {
 // Trips with a drawing in components/TripArt.astro.
 const TRIP_ART = ['iceland', 'philippines', 'korea', 'portland', 'rockies', 'hawaii', 'northwest'];
 
+const toMap = ({ origin: [west, north, x, y] }: TripMap, [lat, lon]: [number, number]) =>
+  [(lon - west) * x, (north - lat) * y] as const;
+
+// Maps are drawn by scripts/maps.py and named after the trip's address.
+const maps = import.meta.glob<{ default: TripMap }>('../maps/*.json', { eager: true });
+
 /** One trip per folder in src/assets/photos/, A to Z, photos in filename order. */
-export const getTrips = () => {
+export const getTrips = async () => {
+  const places = new Map((await getCollection('places')).map(({ id, data }) => [id, data]));
+  const files = new Set(Object.keys(photoFiles).map((path) => path.split('/').slice(-2).join('/')));
+  for (const id of places.keys()) {
+    if (!files.has(id)) throw new Error(`src/content/places.yaml lists "${id}", but there is no such photo.`);
+  }
+
   const names = [...new Set(Object.keys(photoFiles).map((path) => path.split('/').at(-2)!))].sort();
   return names.map((name) => {
     const slug = name
@@ -44,19 +57,21 @@ export const getTrips = () => {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
+    const map = maps[`../maps/${slug}.json`]?.default;
     return {
       name,
       slug,
+      map,
       art: TRIP_ART.find((place) => slug.split('-').includes(place)),
       photos: Object.entries(photoFiles)
         .filter(([path]) => path.split('/').at(-2) === name)
         .map(([path, mod]) => ({ file: path.split('/').at(-1)!, image: mod.default }))
         .sort((a, b) => a.file.localeCompare(b.file, 'en', { numeric: true }))
-        .map((p) => ({ ...p, caption: caption(p.file) })),
+        .map((p) => {
+          const place = places.get(`${name}/${p.file}`);
+          return { ...p, caption: caption(p.file), place: place?.name, spot: map && place && toMap(map, place.at) };
+        }),
     };
   });
 };
-export type Trip = ReturnType<typeof getTrips>[number];
-
-export const countPhotos = ({ photos }: Trip) =>
-  photos.length === 1 ? '1 photo' : `${photos.length} photos`;
+export type Trip = Awaited<ReturnType<typeof getTrips>>[number];

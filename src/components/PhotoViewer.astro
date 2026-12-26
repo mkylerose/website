@@ -1,0 +1,98 @@
+---
+// Full-screen photo viewer. lib/viewer.ts opens it for a list of photo links.
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<dialog aria-label={label} data-viewer>
+  <img src="data:," alt="" />
+  <div class="controls">
+    <p aria-live="polite"><span data-caption></span> <span data-count></span></p>
+    <button type="button" data-step="-1">Previous</button>
+    <button type="button" data-step="1">Next</button>
+    <button type="button" data-close>Close</button>
+  </div>
+</dialog>
+
+<style>
+  dialog {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    padding: 20px;
+    border: 0;
+    background: var(--gallery);
+    color: var(--gallery-text);
+  }
+
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  dialog img {
+    flex: 1;
+    min-height: 0;
+    object-fit: contain;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .controls p {
+    flex: 1 1 200px;
+    margin: 0;
+  }
+
+  [data-caption] {
+    display: inline-block;
+    margin-right: 10px;
+    font-weight: 500;
+  }
+
+  [data-caption]:empty {
+    display: none;
+  }
+
+  [data-caption]::first-letter {
+    text-transform: uppercase;
+  }
+
+  button {
+    min-height: 44px;
+    padding: 6px 18px;
+    border: 2px solid currentColor;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 600px) {
+    .controls p {
+      flex-basis: 100%;
+    }
+
+    .controls button {
+      flex: 1;
+    }
+  }
+
+  button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  dialog :focus-visible {
+    outline-color: var(--leaf);
+  }
+</style>

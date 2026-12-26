@@ -32,6 +32,10 @@
   --footing: #9db8a0;
   --bank: #536f66;
 
+  /* The photo map */
+  --water: #2c4152;
+  --land-hover: #67867b;
+
   /* Behind photos: plain gray, so it never tints their colors */
   --gallery: #1c1c1c;
   --gallery-text: #e6e6e6;
@@ -78,6 +82,11 @@ body.gallery {
   color: var(--gallery-text);
 }
 
+body.map {
+  background: var(--night);
+  color: var(--pale);
+}
+
 h1,
 h2,
 h3,
@@ -99,7 +108,7 @@ a {
   outline-offset: 4px;
 }
 
-:is(.poster, .gallery) :focus-visible {
+:is(.poster, .gallery, .map) :focus-visible {
   outline-color: var(--leaf);
 }
 

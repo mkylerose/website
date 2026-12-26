@@ -53,8 +53,24 @@ photos appear in filename order. A filename like `01-black-sand-beach.jpg` becom
 the caption "Black sand beach"; camera names like `IMG_1234.jpg` show no caption.
 Photos joins the menu, and the home page, once the first one is added.
 
+The Photos page shows a map per trip. To put a photo on its map, add where it was
+taken to `src/content/places.yaml` (the first one replaces the `{}` there):
+
+```yaml
+Iceland/02-glacier-lagoon.jpg:
+  at: 63.535, -19.350         # right-click the spot in Google Maps to copy this
+  name: Sólheimajökull
+```
+
+A photo that isn't listed there still shows with its trip. A name that doesn't match
+a photo fails the build. The places are public, so pick a landmark or town, not a
+home address.
+
 Iceland, Philippines, Korea, Portland, Hawaii, Canadian Rockies and Pacific
-Northwest have drawn posters, in `src/components/TripArt.astro`. Any other trip uses its first photo as the poster.
+Northwest have maps, in `src/maps/`, and drawn posters, in
+`src/components/TripArt.astro`. A new trip works without either: it shows its first
+photo and opens as a page of photos. To draw it a map, add it to `scripts/maps.py`
+and run that.
 
 This repository is public, so strip location data from originals before adding
 them. The copies on the site have it removed, but the files here would not.
@@ -62,6 +78,9 @@ them. The copies on the site have it removed, but the files here would not.
 **About:** the text is `src/content/about.md` and the photo is `src/assets/kyle.jpg`.
 
 **Home page:** the one-liner, menu, social links and analytics ID are in `src/lib/site.ts`.
+
+Map data is from [Natural Earth](https://www.naturalearthdata.com), and Portland's
+neighborhoods are from [Click That 'Hood](https://github.com/codeforgermany/click_that_hood).
 
 **Look:** colors and fonts are at the top of `src/styles/global.css`. The poster
 drawing and its opening animation are `src/components/PosterArt.astro`. The

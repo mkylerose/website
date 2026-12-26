@@ -7,7 +7,7 @@ import { SITE, formatDate } from '../lib/site';
 
 const [lead, ...rest] = await getPosts();
 const groups = await getProjectGroups();
-const trips = getTrips();
+const trips = await getTrips();
 ---
 
 <Base title={SITE.name}>

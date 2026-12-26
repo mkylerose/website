@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { BLOG_CATEGORIES, POST_ART } from './lib/site';
 
@@ -30,4 +30,16 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { posts, projects };
+// Where each photo was taken, "latitude, longitude".
+const places = defineCollection({
+  loader: file('./src/content/places.yaml'),
+  schema: z.object({
+    at: z
+      .string()
+      .regex(/^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/, 'Write it as latitude, longitude, like 63.53, -19.35')
+      .transform((s) => s.split(',').map(Number) as [number, number]),
+    name: z.string(),
+  }),
+});
+
+export const collections = { posts, projects, places };

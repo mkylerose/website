@@ -3,7 +3,6 @@
 import { Image } from 'astro:assets';
 import TripArt from './TripArt.astro';
 import type { Trip } from '../lib/content';
-import { countPhotos } from '../lib/content';
 
 interface Props {
   trips: Trip[];
@@ -25,7 +24,6 @@ const { trips, heading: Heading = 'h2' } = Astro.props;
         </div>
         <div class="label">
           <Heading><a href={`/photos/${trip.slug}/`}>{trip.name}</a></Heading>
-          <p>{countPhotos(trip)}</p>
         </div>
       </article>
     ))
@@ -67,11 +65,6 @@ const { trips, heading: Heading = 'h2' } = Astro.props;
     font-size: 30px;
     line-height: 1.15;
     color: var(--accent);
-  }
-
-  .label p {
-    margin: 6px 0 0;
-    font-size: 18px;
   }
 
   a {

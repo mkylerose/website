@@ -1,0 +1,10 @@
+# Where photos were taken, for the map on the Photos page.
+#
+# Trip folder/file name:
+#   at: latitude, longitude   (right-click the spot in Google Maps to copy it)
+#   name: what the map calls it
+#
+# A photo that isn't listed still shows with its trip, just not on the map.
+# These are public, so use a landmark or town rather than a home address.
+
+{}

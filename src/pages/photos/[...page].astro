@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import TripPosters from '../../components/TripPosters.astro';
+import PhotoMap from '../../components/PhotoMap.astro';
 import { getTrips } from '../../lib/content';
 import { hasPhotos } from '../../lib/site';
 
@@ -8,6 +8,6 @@ import { hasPhotos } from '../../lib/site';
 export const getStaticPaths = () => (hasPhotos ? [{ params: { page: undefined } }] : []);
 ---
 
-<Base title="Photos — Kyle Rose" description="Photos by Kyle Rose, sorted by trip." banner="Photos">
-  <TripPosters trips={getTrips()} />
+<Base title="Photos — Kyle Rose" description="Photos by Kyle Rose, on a map of where they were taken." map>
+  <PhotoMap trips={await getTrips()} />
 </Base>
