@@ -57,9 +57,9 @@ The Photos page shows a map per trip. To put a photo on its map, add where it wa
 taken to `src/content/places.yaml` (the first one replaces the `{}` there):
 
 ```yaml
-Iceland/02-glacier-lagoon.jpg:
-  at: 63.535, -19.350         # right-click the spot in Google Maps to copy this
-  name: Sólheimajökull
+Trip folder/file-name.jpg:
+  at: 12.345, -67.890         # right-click the spot in Google Maps to copy this
+  name: Name of the place
 ```
 
 A photo that isn't listed there still shows with its trip. A name that doesn't match
