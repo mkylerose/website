@@ -1,0 +1,74 @@
+---
+// Category filters. Every row renders in the HTML and the buttons filter in the
+// browser, so with JS off you simply see everything.
+interface Props {
+  categories: string[];
+}
+const { categories } = Astro.props;
+---
+
+<div class="tabs" data-tabs role="group" aria-label="Filter by category">
+  <button type="button" data-cat="" aria-pressed="true">Latest</button>
+  {
+    categories.map((c) => (
+      <button type="button" data-cat={c} aria-pressed="false">
+        {c}
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+
+  button {
+    appearance: none;
+    min-height: 44px;
+    padding: 8px 18px;
+    border: 2px solid var(--night);
+    border-radius: 0;
+    background: none;
+    color: var(--night);
+    font: inherit;
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--leaf-soft);
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--night);
+    color: var(--pale);
+  }
+</style>
+
+<script>
+  const tabs = document.querySelector<HTMLElement>('[data-tabs]');
+  if (tabs) {
+    const buttons = [...tabs.querySelectorAll<HTMLButtonElement>('button')];
+    const items = [...document.querySelectorAll<HTMLElement>('[data-category]')];
+    const empty = document.querySelector<HTMLElement>('[data-empty]');
+
+    tabs.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest('button');
+      if (!btn) return;
+      const cat = btn.dataset.cat || '';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      let shown = 0;
+      items.forEach((el) => {
+        const match = !cat || el.dataset.category === cat;
+        el.hidden = !match;
+        if (match) shown++;
+      });
+      if (empty) empty.hidden = shown > 0;
+    });
+  }
+</script>

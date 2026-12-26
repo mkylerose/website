@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { Content } from '../content/about.md';
+import photo from '../assets/kyle.jpg';
+---
+
+<Base title="About — Kyle Rose" description="Who Kyle Rose is and how he got here." banner="About">
+  <Image
+    class="photo"
+    src={photo}
+    alt="Kyle in a museum, eyeing a tall glass case labelled sperm whale."
+    widths={[320, 640, 960]}
+    sizes="(max-width: 760px) 92vw, 320px"
+    loading="eager"
+  />
+  <article class="prose">
+    <Content />
+  </article>
+</Base>
+
+<style>
+  .photo {
+    float: right;
+    width: 320px;
+    height: auto;
+    margin: 8px 0 32px 48px;
+  }
+
+  .prose {
+    max-width: none;
+  }
+
+  .prose > :global(*) {
+    max-width: 34em;
+  }
+
+  @media (max-width: 760px) {
+    .photo {
+      float: none;
+      display: block;
+      width: 100%;
+      margin: 0 0 32px;
+    }
+  }
+</style>

@@ -1,0 +1,60 @@
+---
+// What holds up the books on each shelf of the blog page.
+import type { BlogCategory } from '../lib/site';
+
+interface Props {
+  name: BlogCategory;
+}
+const { name } = Astro.props;
+
+const line = {
+  stroke: 'var(--night)',
+  'stroke-width': 6,
+  'stroke-linejoin': 'round',
+  'stroke-linecap': 'round',
+} as const;
+---
+
+{name === 'Security' && (
+  <svg viewBox="0 0 120 150" aria-hidden="true">
+    <path d="M32,74 V44 a28,28 0 0 1 56,0 V74" fill="none" stroke="var(--night)" stroke-width="20" />
+    <path d="M32,74 V44 a28,28 0 0 1 56,0 V74" fill="none" stroke="var(--footing)" stroke-width="8" />
+    <path d="M12,68 H108 V147 H12 Z" fill="var(--accent)" {...line} />
+    <circle cx="60" cy="98" r="10" fill="var(--night)" />
+    <path d="M55,100 h10 l4,28 h-18 Z" fill="var(--night)" />
+  </svg>
+)}
+{name === 'School' && (
+  <svg viewBox="0 0 120 170" aria-hidden="true">
+    <path d="M34,96 L24,30 L30,14 L42,26 L52,96 Z" fill="var(--accent)" {...line} />
+    <path d="M56,96 V22 L64,6 L72,22 V96 Z" fill="var(--leaf)" {...line} />
+    <path d="M76,96 L90,34 L102,24 L106,40 L94,96 Z" fill="var(--slate)" {...line} />
+    <path d="M22,84 H98 L92,167 H28 Z" fill="var(--indigo)" {...line} />
+    <path d="M26,110 H94 L93,126 H27 Z" fill="var(--pale)" />
+  </svg>
+)}
+{name === 'Projects' && (
+  <svg viewBox="0 0 120 180" aria-hidden="true">
+    <path d="M38,120 L12,150 V172 L42,152 Z M82,120 L108,150 V172 L78,152 Z" fill="var(--accent)" {...line} />
+    <path d="M60,5 C92,34 94,96 82,152 H38 C26,96 28,34 60,5 Z" fill="var(--pale)" {...line} />
+    <path d="M60,5 C74,18 82,34 86,52 H34 C38,34 46,18 60,5 Z" fill="var(--indigo)" {...line} />
+    <circle cx="60" cy="86" r="15" fill="var(--leaf)" {...line} />
+    <path d="M46,152 H74 L70,176 H50 Z" fill="var(--slate)" {...line} />
+  </svg>
+)}
+{name === 'Personal' && (
+  <svg viewBox="28 -10 144 214" aria-hidden="true">
+    <g fill="var(--night)">
+      <path d="M107,124 L113,122 L122,121 L130,120 L135,122 L141,128 L139,132 L143,142 L138,144 L142,152 L137,153 L139,161 L135,162 L136,171 L132,173 L133,181 L130,184 L134,188 L138,191 L142,194 L143,199 L137,200 L130,201 L122,201 L115,201 L110,200 L108,197 L108,192 L109,186 L105,183 L109,174 L106,171 L108,162 L104,160 L105,151 L101,149 L102,140 L96,139 L100,129 Z M96,150 L97,159 L92,160 L94,169 L91,172 L94,180 L91,184 L92,190 L92,195 L90,200 L85,201 L78,201 L70,201 L63,200 L58,199 L57,195 L61,191 L65,189 L69,185 L66,183 L69,175 L64,173 L66,164 L61,161 L63,153 L60,151 L62,144 L57,142 L61,132 L58,129 L65,122 L70,120 L78,121 L87,122 L93,124 L100,126 L100,131 L103,142 L98,142 Z M104,-6 L109,-2 L111,1 L116,7 L116,11 L121,17 L120,21 L126,30 L123,32 L127,40 L124,41 L130,44 L133,46 L140,49 L143,52 L148,57 L149,61 L155,68 L152,72 L156,81 L152,84 L154,94 L148,96 L149,105 L144,108 L144,117 L140,121 L142,130 L137,131 L137,141 L128,138 L123,145 L115,141 L107,147 L100,142 L93,146 L85,141 L77,147 L72,138 L65,142 L63,133 L59,132 L61,122 L56,120 L57,110 L53,107 L52,98 L46,97 L48,86 L44,83 L48,74 L45,70 L50,62 L51,59 L56,54 L59,50 L65,47 L69,45 L75,43 L74,41 L77,33 L75,31 L79,23 L78,19 L83,12 L83,8 L88,3 L88,-0 L95,-5 L99,-7 Z" />
+      <path d="M138,50 L145,52 L147,55 L153,60 L154,64 L158,71 L158,76 L163,84 L160,86 L164,93 L161,96 L165,103 L163,105 L166,112 L164,116 L167,124 L165,128 L169,136 L165,138 L168,146 L164,147 L165,156 L159,156 L154,162 L151,153 L147,151 L149,143 L145,141 L148,132 L144,129 L147,121 L143,120 L145,112 L142,111 L143,103 L140,101 L141,94 L136,93 L137,82 L131,80 L133,70 L129,66 L133,58 L131,53 Z M66,74 L67,84 L61,86 L62,95 L58,99 L59,106 L56,108 L59,116 L54,116 L57,125 L52,126 L55,135 L51,138 L54,145 L51,147 L52,155 L46,156 L40,164 L38,153 L33,153 L35,143 L32,141 L35,133 L32,130 L35,122 L34,118 L37,109 L33,108 L38,100 L35,98 L39,91 L37,88 L41,81 L39,78 L44,70 L44,65 L49,59 L50,55 L57,51 L62,49 L66,51 L70,58 L67,61 L70,68 Z" stroke="var(--slate)" stroke-width="2.5" />
+      <path d="M100,16 Q112,14 115,25 L114,35 Q117,46 109,53 Q100,58 91,53 Q83,46 86,35 L85,25 Q88,14 100,16 Z" fill="var(--slate)" />
+      <path d="M84,25 Q92,21 100,26 Q108,21 116,25" fill="none" stroke="var(--night)" stroke-width="6" />
+      <path d="M97,40 h0.1 M103,40 h0.1" stroke="var(--night)" stroke-width="3" stroke-linecap="round" />
+      <path d="M92,48 Q100,46 108,48" fill="none" stroke="var(--night)" stroke-width="2.5" />
+      <g fill="var(--accent)">
+      <circle cx="92.5" cy="32" r="4.6" />
+      <circle cx="107.5" cy="32" r="4.6" />
+      </g>
+    </g>
+  </svg>
+)}

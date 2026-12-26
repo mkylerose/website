@@ -1,0 +1,70 @@
+---
+// One flat color panel per project category.
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  category: string;
+  projects: CollectionEntry<'projects'>[];
+  heading?: 'h2' | 'h3';
+}
+const { category, projects, heading: Heading = 'h3' } = Astro.props;
+---
+
+<div class="panel" data-category={category}>
+  <Heading>{category}</Heading>
+  <ul>
+    {
+      projects.map((p) => (
+        <li>
+          <a href={`/projects/${p.id}/`}>{p.data.name}</a>
+          {p.data.blurb && <p>{p.data.blurb}</p>}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .panel {
+    padding: 64px 36px 40px;
+    background: var(--night);
+    color: var(--pale);
+    border-radius: 0 0 112px 0;
+  }
+
+  .panel:nth-child(odd) {
+    background: var(--accent);
+    color: var(--night);
+    border-radius: 112px 0 0 0;
+  }
+
+  h2,
+  h3 {
+    font-size: 26px;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    margin-top: 24px;
+  }
+
+  a {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--leaf);
+  }
+
+  .panel:nth-child(odd) a {
+    color: inherit;
+  }
+
+  p {
+    margin: 6px 0 0;
+    font-weight: 500;
+  }
+</style>

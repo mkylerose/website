@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import FilterTabs from '../../components/FilterTabs.astro';
+import ProjectPanel from '../../components/ProjectPanel.astro';
+import { getProjectGroups } from '../../lib/content';
+import { hasProjects } from '../../lib/site';
+
+export const getStaticPaths = () => (hasProjects ? [{ params: { page: undefined } }] : []);
+
+const groups = await getProjectGroups();
+---
+
+<Base title="Projects — Kyle Rose" description="Things Kyle Rose has built." banner="Projects">
+  {groups.length > 1 && <FilterTabs categories={groups.map((g) => g.category)} />}
+  <div class="panels">
+    {groups.map((g) => <ProjectPanel {...g} heading="h2" />)}
+  </div>
+</Base>

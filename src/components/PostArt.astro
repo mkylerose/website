@@ -1,0 +1,234 @@
+---
+// The small poster that goes with a blog post. Pick one with "art:" at the top
+// of the post. To add another, draw it here and add its name to POST_ART in
+// lib/site.ts. Drawings are 400 by 300 and run far past the sides, so they can be
+// cropped, or with "wide" stand at the right of a full-width band.
+import { POST_SKY, type PostArtName } from '../lib/site';
+
+interface Props {
+  name: PostArtName;
+  wide?: boolean;
+}
+const { name, wide = false } = Astro.props;
+
+const fir = ([x, y, h]: number[]) =>
+  `M${x},${y - h} l${h * 0.17},${h * 0.4} h${-h * 0.08} l${h * 0.17},${h * 0.5} h${-h * 0.52} l${h * 0.17},${-h * 0.5} h${-h * 0.08} Z`;
+const firs = (trees: number[][]) => trees.map(fir).join(' ');
+const dots = (points: number[][]) => points.map(([x, y]) => `M${x},${y} h0.1`).join(' ');
+const stars = dots([
+  [22, 40], [58, 92], [84, 24], [118, 62], [150, 20], [246, 26], [282, 58], [322, 22], [348, 84], [380, 44],
+  [-40, 60], [-90, 30], [440, 70], [486, 28], [36, 140], [368, 132],
+].filter(([x]) => !wide || x > 90)); // clear of the title on a wide band
+---
+
+<svg class:list={{ wide }} viewBox="0 0 400 300" preserveAspectRatio={wide ? 'xMidYMax meet' : 'xMidYMid slice'} aria-hidden="true" style={wide ? undefined : `background: ${POST_SKY[name][0]}`}>
+  {name === 'stones' && (
+    <>
+      <circle cx="200" cy="128" r="104" fill="var(--accent)" />
+      <path d="M-1800,214 H-200 C-60,150 40,168 120,196 C220,226 330,150 600,190 H2000 V400 H-1800 Z" fill="var(--moss)" />
+      <path d="M-1800,236 H2000 V400 H-1800 Z" fill="var(--slate)" />
+      <path class="water" d="M20,258 q14,-6 28,0 t28,0 M300,252 q14,-6 28,0 t28,0 M52,282 q14,-6 28,0 t28,0 M330,280 q14,-6 28,0 t28,0" fill="none" stroke="var(--pale)" stroke-width="3" stroke-linecap="round" />
+      <path d="M124,262 C122,236 156,226 204,226 C256,226 282,238 280,260 C278,278 128,280 124,262 Z" fill="var(--night)" />
+      <path d="M150,212 C150,194 178,188 212,190 C246,191 262,202 258,216 C254,230 154,230 150,212 Z" fill="var(--pale)" />
+      <path class="stone" style="--lean: 1" d="M158,178 C160,162 182,156 204,158 C230,160 242,168 238,180 C234,193 160,193 158,178 Z" fill="var(--indigo)" />
+      <path class="stone" style="--lean: 2" d="M180,146 C180,132 196,127 212,128 C232,130 240,138 236,148 C232,161 182,160 180,146 Z" fill="var(--pale)" />
+      <path class="stone" style="--lean: 3" d="M182,118 C184,106 194,101 204,102 C218,103 224,110 221,119 C217,131 183,130 182,118 Z" fill="var(--night)" />
+      <path class="stone" style="--lean: 4" d="M194,92 C194,83 200,79 207,80 C215,81 218,86 216,92 C213,101 195,101 194,92 Z" fill="var(--pale)" />
+    </>
+  )}
+  {name === 'campfire' && (
+    <>
+      <path d={stars} stroke="var(--pale)" stroke-width="4" stroke-linecap="round" />
+      <path d="M-1800,300 V200 H-200 L-60,150 L70,190 L190,128 L330,184 L450,140 L600,190 H2000 V300 Z" fill="var(--indigo)" />
+      <circle cx="200" cy="206" r="128" fill="var(--accent)" opacity="0.16" />
+      <circle cx="200" cy="206" r="88" fill="var(--accent)" opacity="0.24" />
+      <path d={firs([[30, 246, 130], [76, 248, 96], [330, 248, 104], [376, 246, 142], [-30, 246, 110], [440, 246, 120]])} fill="var(--bank)" />
+      <path d="M-1800,242 H-200 C0,232 120,250 200,250 C300,250 420,234 600,242 H2000 V400 H-1800 Z" fill="var(--bank)" />
+      <path d="M96,238 h38 v26 q-19,8 -38,0 Z M266,238 h38 v26 q-19,8 -38,0 Z" fill="var(--slate)" />
+      <path d="M96,238 a19,6 0 0 1 38,0 a19,6 0 0 1 -38,0 Z M266,238 a19,6 0 0 1 38,0 a19,6 0 0 1 -38,0 Z" fill="var(--leaf)" />
+      <path class="fire" d="M200,120 C210,150 244,170 240,212 C238,240 220,254 200,254 C178,254 160,240 160,212 C160,194 168,184 176,172 C180,184 186,186 190,182 C198,168 192,144 200,120 Z" fill="var(--accent)" />
+      <path class="fire inner" d="M202,184 C208,202 222,212 220,232 C218,246 210,254 200,254 C188,254 180,246 180,232 C180,216 196,208 202,184 Z" fill="var(--pale)" />
+      <path d="M158,266 L242,250 M158,250 L242,266" stroke="var(--night)" stroke-width="13" stroke-linecap="round" />
+    </>
+  )}
+  {name === 'computer' && (
+    <>
+      <circle cx="200" cy="150" r="190" fill="var(--slate)" />
+      <circle cx="200" cy="150" r="148" fill="var(--moss)" />
+      <circle cx="200" cy="150" r="108" fill="var(--leaf)" />
+      <path d={stars} stroke="var(--pale)" stroke-width="4" stroke-linecap="round" />
+      <path d="M-1800,262 H-200 C-40,232 90,226 200,226 C320,226 440,236 600,262 H2000 V400 H-1800 Z" fill="var(--bank)" />
+      <path d="M116,72 H284 L292,82 V204 L284,212 H116 L108,204 V82 Z" fill="var(--pale)" stroke="var(--night)" stroke-width="6" stroke-linejoin="round" />
+      <path d="M160,212 H240 L252,234 H148 Z" fill="var(--footing)" stroke="var(--night)" stroke-width="6" stroke-linejoin="round" />
+      <path d="M130,92 H270 V184 H130 Z" fill="var(--indigo)" stroke="var(--night)" stroke-width="6" stroke-linejoin="round" />
+      <svg class="screen" x="133" y="95" width="134" height="83" viewBox="133 95 134 83"><path class="sun" d="M180,112 h40 v10 h10 v20 h10 v38 h-80 v-38 h10 v-20 h10 Z" fill="var(--accent)" /></svg>
+      <path d="M133,181 v-9 h12 v-10 h12 v-10 h12 v-10 h12 v-10 h24 v10 h12 v10 h12 v10 h12 v10 h14 v9 Z" fill="var(--night)" />
+      <path d="M181,142 v-10 h24 v10 h12 v10 h-12 v-8 h-12 v8 h-12 Z" fill="var(--pale)" />
+      <path class="lamp" d="M252,198 h18" stroke="var(--accent)" stroke-width="6" />
+      <path d="M118,248 H282 L300,276 H100 Z" fill="var(--pale)" stroke="var(--night)" stroke-width="6" stroke-linejoin="round" />
+      <path d="M130,258 H270 M124,267 H276" stroke="var(--night)" stroke-width="4" stroke-dasharray="9 5" />
+    </>
+  )}
+  {name === 'tent' && (
+    <>
+      <circle cx="292" cy="92" r="58" fill="var(--pale)" />
+      <path d="M272,74 h0.1 M306,104 h0.1" stroke="var(--footing)" stroke-width="18" stroke-linecap="round" />
+      <path d="M312,68 h0.1 M280,116 h0.1" stroke="var(--footing)" stroke-width="10" stroke-linecap="round" />
+      <path d={dots([[30, 44], [70, 84], [112, 30], [160, 66], [196, 28], [376, 30], [-40, 50], [450, 60]].filter(([x]) => !wide || x > 90))} stroke="var(--pale)" stroke-width="4" stroke-linecap="round" />
+      <path d="M-1800,250 H-200 C-40,180 60,176 160,196 C260,216 380,176 600,196 H2000 V400 H-1800 Z" fill="var(--indigo)" />
+      <path d={firs([[34, 244, 120], [78, 246, 86], [330, 246, 92], [372, 246, 126], [-20, 246, 96], [430, 246, 100]])} fill="var(--night)" />
+      <path d="M-1800,250 H-200 C0,234 140,242 600,250 H2000 V400 H-1800 Z" fill="var(--night)" />
+      <path d="M158,118 L262,130 L322,252 L236,262 Z" fill="var(--moss)" />
+      <path d="M158,118 L236,262 H80 Z" fill="var(--leaf)" />
+      <path class="glow" d="M158,152 L194,262 H122 Z" fill="var(--accent)" />
+      <path d="M158,152 L194,262 H176 Z" fill="var(--pale)" />
+      <path d="M150,104 L164,128 M166,104 L152,128" stroke="var(--leaf)" stroke-width="6" stroke-linecap="round" />
+      <path d="M262,130 L352,256 M158,118 L56,266" stroke="var(--pale)" stroke-width="2.5" />
+    </>
+  )}
+  {name === 'bridge' && (
+    <>
+      <circle cx="200" cy="140" r="96" fill="var(--pale)" />
+      <path d="M-1800,230 H-200 L-40,176 L60,196 L170,160 L300,208 L420,170 L600,214 H2000 V400 H-1800 Z" fill="var(--moss)" />
+      <path d="M-1800,236 H2000 V400 H-1800 Z" fill="var(--slate)" />
+      <path class="water" d="M30,262 q14,-6 28,0 t28,0 M172,270 q14,-6 28,0 t28,0 M310,260 q14,-6 28,0 t28,0 M90,286 q14,-6 28,0 t28,0 M250,288 q14,-6 28,0 t28,0" fill="none" stroke="var(--leaf)" stroke-width="3" stroke-linecap="round" />
+      <path d="M-1800,190 H2000 V204 H-1800 Z" fill="var(--night)" />
+      <path d="M-60,190 Q50,180 100,72 Q200,280 300,72 Q350,180 460,190" fill="none" stroke="var(--night)" stroke-width="6" />
+      <path d="M130,122 V190 M150,148 V190 M170,166 V190 M230,166 V190 M250,148 V190 M270,122 V190 M76,112 V190 M54,138 V190 M324,112 V190 M346,138 V190" stroke="var(--night)" stroke-width="3" />
+      {[100, 300].map((x) => (
+        <path transform={`translate(${x} 0)`} fill="var(--night)" fill-rule="evenodd" d="M-24,248 L-18,60 L-13,34 L-8,60 H8 L13,34 L18,60 L24,248 Z M-9,186 V96 Q-8,82 0,72 Q8,82 9,96 V186 Z M-11,248 V226 Q-9,214 0,208 Q9,214 11,226 V248 Z" />
+      ))}
+    </>
+  )}
+  {name === 'bigfoot' && (
+    <>
+      <circle cx="200" cy="140" r="116" fill="var(--leaf)" />
+      <path d={firs([[44, 250, 180], [96, 250, 130], [312, 250, 140], [362, 250, 196], [-20, 250, 150], [430, 250, 160]])} fill="var(--bank)" />
+      <g transform="translate(76 52) scale(1.24)" fill="var(--night)">
+      <path d="M107,124 L113,122 L122,121 L130,120 L135,122 L141,128 L139,132 L143,142 L138,144 L142,152 L137,153 L139,161 L135,162 L136,171 L132,173 L133,181 L130,184 L134,188 L138,191 L142,194 L143,199 L137,200 L130,201 L122,201 L115,201 L110,200 L108,197 L108,192 L109,186 L105,183 L109,174 L106,171 L108,162 L104,160 L105,151 L101,149 L102,140 L96,139 L100,129 Z M96,150 L97,159 L92,160 L94,169 L91,172 L94,180 L91,184 L92,190 L92,195 L90,200 L85,201 L78,201 L70,201 L63,200 L58,199 L57,195 L61,191 L65,189 L69,185 L66,183 L69,175 L64,173 L66,164 L61,161 L63,153 L60,151 L62,144 L57,142 L61,132 L58,129 L65,122 L70,120 L78,121 L87,122 L93,124 L100,126 L100,131 L103,142 L98,142 Z M104,-6 L109,-2 L111,1 L116,7 L116,11 L121,17 L120,21 L126,30 L123,32 L127,40 L124,41 L130,44 L133,46 L140,49 L143,52 L148,57 L149,61 L155,68 L152,72 L156,81 L152,84 L154,94 L148,96 L149,105 L144,108 L144,117 L140,121 L142,130 L137,131 L137,141 L128,138 L123,145 L115,141 L107,147 L100,142 L93,146 L85,141 L77,147 L72,138 L65,142 L63,133 L59,132 L61,122 L56,120 L57,110 L53,107 L52,98 L46,97 L48,86 L44,83 L48,74 L45,70 L50,62 L51,59 L56,54 L59,50 L65,47 L69,45 L75,43 L74,41 L77,33 L75,31 L79,23 L78,19 L83,12 L83,8 L88,3 L88,-0 L95,-5 L99,-7 Z"/>
+      <path d="M138,50 L145,52 L147,55 L153,60 L154,64 L158,71 L158,76 L163,84 L160,86 L164,93 L161,96 L165,103 L163,105 L166,112 L164,116 L167,124 L165,128 L169,136 L165,138 L168,146 L164,147 L165,156 L159,156 L154,162 L151,153 L147,151 L149,143 L145,141 L148,132 L144,129 L147,121 L143,120 L145,112 L142,111 L143,103 L140,101 L141,94 L136,93 L137,82 L131,80 L133,70 L129,66 L133,58 L131,53 Z M66,74 L67,84 L61,86 L62,95 L58,99 L59,106 L56,108 L59,116 L54,116 L57,125 L52,126 L55,135 L51,138 L54,145 L51,147 L52,155 L46,156 L40,164 L38,153 L33,153 L35,143 L32,141 L35,133 L32,130 L35,122 L34,118 L37,109 L33,108 L38,100 L35,98 L39,91 L37,88 L41,81 L39,78 L44,70 L44,65 L49,59 L50,55 L57,51 L62,49 L66,51 L70,58 L67,61 L70,68 Z" stroke="var(--slate)" stroke-width="2.5"/>
+      <path d="M100,16 Q112,14 115,25 L114,35 Q117,46 109,53 Q100,58 91,53 Q83,46 86,35 L85,25 Q88,14 100,16 Z" fill="var(--slate)"/>
+      <path d="M84,25 Q92,21 100,26 Q108,21 116,25" fill="none" stroke="var(--night)" stroke-width="6"/>
+      <path d="M97,40 h0.1 M103,40 h0.1" stroke="var(--night)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M92,48 Q100,46 108,48" fill="none" stroke="var(--night)" stroke-width="2.5"/>
+      <g class="eyes" fill="var(--accent)">
+        <circle cx="92.5" cy="32" r="4.6"/>
+        <circle cx="107.5" cy="32" r="4.6"/>
+      </g>
+      </g>
+      <path d="M-1800,262 H-200 C-20,226 120,238 220,246 C330,254 440,232 600,252 H2000 V400 H-1800 Z" fill="var(--slate)" />
+    </>
+  )}
+</svg>
+
+<style>
+  svg:not(.screen) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .wide {
+    overflow: visible;
+  }
+
+  /* Still by default. Each drawing stirs while its post is pointed at or tabbed
+     to, and for a few seconds when the post itself opens. */
+  .stone,
+  .fire,
+  .sun,
+  .eyes,
+  .water,
+  .glow {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  .eyes {
+    transform-origin: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:is(.stir:hover, .stir:focus-visible, .heading)) {
+      & .stone {
+        animation: wobble 1.6s ease-in-out var(--times, infinite);
+      }
+
+      & .fire {
+        animation: flicker 0.9s ease-in-out var(--times, infinite);
+      }
+
+      & .inner {
+        animation-duration: 0.6s;
+      }
+
+      & .sun {
+        animation: sunrise 2.4s ease-out;
+      }
+
+      & .lamp {
+        animation: dim 0.8s steps(2, jump-none) var(--times, infinite);
+      }
+
+      & .glow {
+        animation: dim 1.8s ease-in-out var(--times, infinite);
+      }
+
+      & .water {
+        animation: drift 2.6s ease-in-out var(--times, infinite);
+      }
+
+      & .eyes {
+        animation: blink 2.4s linear var(--times, infinite);
+      }
+    }
+  }
+
+  @keyframes wobble {
+    30% {
+      transform: translateX(calc(var(--lean) * 1.3px));
+    }
+    70% {
+      transform: translateX(calc(var(--lean) * -1.3px));
+    }
+  }
+
+  @keyframes flicker {
+    25% {
+      transform: scale(0.95, 1.05) skewX(-3deg);
+    }
+    70% {
+      transform: scale(1.04, 0.93) skewX(3deg);
+    }
+  }
+
+  @keyframes sunrise {
+    from {
+      transform: translateY(58px);
+    }
+  }
+
+  @keyframes dim {
+    50% {
+      opacity: 0.45;
+    }
+  }
+
+  @keyframes drift {
+    50% {
+      transform: translateX(12px);
+    }
+  }
+
+  @keyframes blink {
+    30%,
+    38%,
+    46% {
+      transform: none;
+    }
+    34%,
+    42% {
+      transform: scaleY(0.08);
+    }
+  }
+</style>

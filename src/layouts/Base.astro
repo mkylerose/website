@@ -1,0 +1,399 @@
+---
+import '@fontsource/bowlby-one';
+import '@fontsource-variable/jost';
+import '../styles/global.css';
+import SiteNav from '../components/SiteNav.astro';
+import PosterArt from '../components/PosterArt.astro';
+import BackToTop from '../components/BackToTop.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../lib/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Large heading printed on the poster strip. Articles leave it out. */
+  banner?: string;
+  article?: boolean;
+  /** Dark gray page with no stripes, for looking at photos. */
+  gallery?: boolean;
+  /** Dark blue page with nothing around the content, for the photo map. */
+  map?: boolean;
+}
+
+const { title, banner, article = false, gallery = false, map = false } = Astro.props;
+const description = Astro.props.description || SITE.description;
+const preview = new URL('/og.png', Astro.site).href;
+const home = Astro.url.pathname === '/';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.name} />
+    <meta name="theme-color" content={gallery ? '#1c1c1c' : '#36415a'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:url" content={Astro.url.href} />
+    <meta property="og:image" content={preview} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+    <link rel="canonical" href={Astro.url.href} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/index.xml" />
+    {
+      home && (
+        <script is:inline>
+          // The poster builds itself on a first visit. Any click, key or scroll
+          // finishes it. The button on the poster, or ?intro, plays it again.
+          (() => {
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const root = document.documentElement;
+            const events = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+            let timer;
+            const finish = () => {
+              clearTimeout(timer);
+              root.removeAttribute('data-intro');
+              events.forEach((e) => removeEventListener(e, finish));
+            };
+            const play = () => {
+              finish();
+              void root.offsetWidth; // lets the animations start over
+              root.setAttribute('data-intro', '');
+              events.forEach((e) => addEventListener(e, finish, { passive: true }));
+              timer = setTimeout(finish, 3200);
+            };
+
+            let seen = true;
+            try {
+              seen = localStorage.getItem('intro') === 'seen';
+              localStorage.setItem('intro', 'seen');
+            } catch {}
+            if (!seen || location.search.includes('intro')) play();
+
+            addEventListener('DOMContentLoaded', () => {
+              const button = document.querySelector('[data-replay]');
+              button.hidden = false;
+              button.addEventListener('click', play);
+            });
+          })();
+        </script>
+      )
+    }
+    {
+      import.meta.env.PROD && (
+        <>
+          <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.analyticsId}`} />
+          <script is:inline define:vars={{ id: SITE.analyticsId }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag('js', new Date());
+            gtag('config', id);
+          </script>
+        </>
+      )
+    }
+  </head>
+  <body class:list={{ gallery, map }}>
+    <header class:list={['poster', { home, strip: banner }]}>
+      {home && <PosterArt class="scene" />}
+      {banner && <PosterArt class="scene" viewBox="560 116 840 416" />}
+      <div class="bar">
+        <SiteNav />
+        {home && <button type="button" data-replay hidden>Replay<span> opening</span></button>}
+      </div>
+      {
+        home && (
+          <div class="title">
+            <h1>{SITE.name}</h1>
+            <p><span>{SITE.oneLiner}</span></p>
+          </div>
+        )
+      }
+      {banner && <h1 class="page-title">{banner}</h1>}
+      <slot name="poster" />
+    </header>
+    <div class="sheet">
+      <main>
+        <slot />
+      </main>
+      {!article && <Footer />}
+    </div>
+    {
+      article && (
+        <>
+          <slot name="end" />
+          <div class="foot">
+            <Footer />
+          </div>
+        </>
+      )
+    }
+    <BackToTop />
+  </body>
+</html>
+
+<style>
+  .poster {
+    position: relative;
+    margin: var(--margin) var(--margin) 0;
+    overflow: hidden;
+    background: var(--indigo);
+    color: var(--pale);
+  }
+
+  .home {
+    height: 680px;
+  }
+
+  .home :global(.scene) {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .bar {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .bar button {
+    flex: none;
+    min-height: 44px;
+    margin: 18px var(--margin) 0 0;
+    padding: 6px 16px;
+    border: 2px solid var(--pale);
+    background: var(--indigo);
+    color: var(--pale);
+    font: inherit;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .bar button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  @media (max-width: 480px) {
+    .bar button span {
+      display: none;
+    }
+  }
+
+  .title {
+    position: relative;
+    max-width: 620px;
+    padding: 52px var(--gutter) 0;
+  }
+
+  .title h1 {
+    font-size: clamp(76px, 10.6vw, 136px);
+    line-height: 0.92;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .title p {
+    max-width: 18em;
+    margin: 24px 0 0;
+    font-size: 25px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  /* Clears the stars from behind the small text. */
+  .title span,
+  .home .bar :global(nav a) {
+    background: var(--indigo);
+    box-shadow: -6px 0 var(--indigo), 6px 0 var(--indigo);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  :global([data-intro]) .title h1 {
+    animation: print 0.6s ease-out 0.25s both;
+  }
+
+  :global([data-intro]) .title p {
+    animation: settle 0.5s ease-out 0.8s both;
+  }
+
+  :global([data-intro]) .sheet::before {
+    animation: unroll 1s ease-out 0.9s both;
+    transform-origin: top left;
+  }
+
+  @keyframes print {
+    from {
+      clip-path: inset(-10% 100% -10% 0);
+    }
+    to {
+      clip-path: inset(-10% 0 -10% 0);
+    }
+  }
+
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+
+  @keyframes unroll {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  .strip {
+    min-height: 300px;
+  }
+
+  .strip :global(.scene) {
+    right: 0;
+    bottom: 0;
+    width: 600px;
+    height: 300px;
+  }
+
+  /* The strip crops the scene above the camp, which would leave stray tips. */
+  .strip :global(:is(.stars, .camp, .bigfoot)) {
+    display: none;
+  }
+
+  .page-title {
+    position: relative;
+    padding: 52px var(--gutter) 40px;
+    font-size: clamp(56px, 7vw, 92px);
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  /* The sun's colors run off the poster and down the page. */
+  .sheet {
+    position: relative;
+  }
+
+  .sheet::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 64px;
+    width: 112px;
+    background: linear-gradient(90deg, var(--stripes));
+  }
+
+  main {
+    padding-top: 80px;
+  }
+
+  .foot {
+    padding: 0 var(--gutter);
+  }
+
+  @media (min-width: 1001px) {
+    .sheet {
+      padding: 0 64px 0 240px;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .home {
+      height: 800px;
+    }
+
+    .home :global(.scene) {
+      inset: auto auto 0 calc(50% - 622px);
+      width: 820px;
+      height: 365px;
+    }
+
+    .title {
+      padding-top: 12px;
+    }
+
+    /* No room for the side stripes, so they run along the poster's foot. */
+    .sheet {
+      padding: 0 var(--gutter);
+    }
+
+    .sheet::before {
+      inset: 0 var(--margin) auto;
+      width: auto;
+      height: 32px;
+      background: linear-gradient(var(--stripes));
+    }
+  }
+
+  .gallery .poster {
+    background: none;
+    color: inherit;
+  }
+
+  .gallery .poster :global(h1) {
+    color: inherit;
+  }
+
+  .gallery .sheet {
+    padding: 0 var(--gutter);
+  }
+
+  .map .poster {
+    margin: 0;
+  }
+
+  .map main {
+    padding: 0;
+  }
+
+  .map .sheet {
+    padding: 0 var(--gutter);
+  }
+
+  :is(.gallery, .map) .sheet::before {
+    display: none;
+  }
+
+  @media (min-width: 640px) and (max-width: 1000px) {
+    .home {
+      height: 750px;
+    }
+
+    .title,
+    .title p {
+      max-width: none;
+    }
+
+    .home :global(.scene) {
+      left: calc(50% - 750px);
+      width: 1000px;
+      height: 444px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .strip {
+      min-height: 0;
+      padding-bottom: 200px;
+    }
+
+    .strip :global(.scene) {
+      width: 400px;
+      height: 200px;
+    }
+
+    .page-title {
+      padding-top: 8px;
+    }
+  }
+</style>

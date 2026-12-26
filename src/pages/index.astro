@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import TripPosters from '../components/TripPosters.astro';
+import ProjectPanel from '../components/ProjectPanel.astro';
+import { getPosts, getProjectGroups, getTrips } from '../lib/content';
+import { SITE, formatDate } from '../lib/site';
+
+const [lead, ...rest] = await getPosts();
+const groups = await getProjectGroups();
+const trips = await getTrips();
+---
+
+<Base title={SITE.name}>
+  <section>
+    <h2>Blog</h2>
+    <article class="lead">
+      <h3><a href={`/posts/${lead.id}/`}>{lead.data.title}</a></h3>
+      <p>{lead.data.description}</p>
+      <p class="date">{formatDate(lead.data.date)}</p>
+    </article>
+    <div class="more">
+      {
+        rest.slice(0, 3).map((post) => (
+          <article>
+            <h3><a href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
+            <p class="date">{formatDate(post.data.date)}</p>
+          </article>
+        ))
+      }
+    </div>
+    {rest.length > 3 && <p class="all"><a href="/posts/">All posts</a></p>}
+  </section>
+
+  {
+    groups.length > 0 && (
+      <section>
+        <h2>Projects</h2>
+        <div class="panels">
+          {groups.map((g) => (
+            <ProjectPanel {...g} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    trips.length > 0 && (
+      <section>
+        <h2>Photos</h2>
+        <TripPosters trips={trips.slice(0, 3)} heading="h3" />
+        {trips.length > 3 && <p class="all"><a href="/photos/">All trips</a></p>}
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  section + section {
+    padding-top: 84px;
+  }
+
+  h2 {
+    margin-bottom: 30px;
+    font-size: clamp(42px, 5vw, 52px);
+    line-height: 1.1;
+  }
+
+  h3 {
+    font-size: 21px;
+    line-height: 1.3;
+  }
+
+  h3 a {
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    text-decoration: underline;
+  }
+
+  .lead h3 {
+    font-size: clamp(26px, 3.2vw, 40px);
+  }
+
+  .lead p {
+    max-width: 34em;
+    margin: 8px 0 0;
+    font-size: 23px;
+  }
+
+  .lead .date {
+    font-size: 18px;
+  }
+
+  .more {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 32px;
+    margin-top: 44px;
+  }
+
+  .more .date {
+    margin-top: 8px;
+  }
+
+  .all {
+    margin: 28px 0 0;
+    font-weight: 500;
+  }
+</style>

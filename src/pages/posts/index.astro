@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import Shelves from '../../components/Shelves.astro';
+import { getPosts } from '../../lib/content';
+
+const posts = await getPosts();
+---
+
+<Base
+  title="Blog — Kyle Rose"
+  description="Writing on security, school, projects, and everything else."
+  banner="Blog"
+>
+  <script is:inline slot="head">
+    // Back from a post: start blank, and components/Shelves.astro shuts the book.
+    try {
+      const closed = JSON.parse(sessionStorage.getItem('book-closed'));
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (closed && Date.now() - closed.at < 5000 && !calm) {
+        document.documentElement.setAttribute('data-closing', '');
+        setTimeout(() => document.documentElement.removeAttribute('data-closing'), 3000);
+      }
+    } catch {}
+  </script>
+  <Shelves posts={posts} />
+</Base>

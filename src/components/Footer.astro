@@ -1,0 +1,25 @@
+---
+import { SOCIAL } from '../lib/site';
+---
+
+<footer>
+  <nav aria-label="Elsewhere">
+    {SOCIAL.map((s) => <a href={s.href}>{s.label}</a>)}
+  </nav>
+</footer>
+
+<style>
+  footer {
+    padding: 84px 0 56px;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 32px;
+  }
+
+  a {
+    padding: 8px 0;
+  }
+</style>

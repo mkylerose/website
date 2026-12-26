@@ -1,0 +1,390 @@
+---
+// The poster scene: ringed sun, Mt. Hood, St. Johns Bridge, a camp and
+// its visitor. Plain vector shapes, so it stays sharp at any size. The page using it
+// sets the size. The scene builds itself while <html> carries
+// data-intro (see Base.astro). Without that attribute it is simply finished.
+interface Props {
+  viewBox?: string;
+  class?: string;
+}
+const { viewBox = '-80 0 1440 640', class: className } = Astro.props;
+
+// Bridge geometry: two towers, a main cable with a quadratic sag, and hangers.
+const [left, right] = [1088, 1236];
+const [saddle, deck, dip] = [396, 506, 488];
+const cableY = (x: number) => {
+  const t = (x - left) / (right - left);
+  return dip + (saddle - dip) * (2 * t - 1) ** 2;
+};
+const hangers = Array.from({ length: 11 }, (_, i) => left + ((i + 1) * (right - left)) / 12);
+const sideHangers = [1, 2, 3, 4].flatMap((i) => {
+  const t = i / 5;
+  const y = (1 - t) ** 2 * saddle + 2 * t * (1 - t) * (deck - 28) + t ** 2 * deck;
+  const dx = 2 * t * (1 - t) * 38 + t ** 2 * 85;
+  return [`M${left - dx},${y} V${deck}`, `M${right + dx},${y} V${deck}`];
+});
+// One row of short ripples. It repeats every 120, so sliding it by 120 loops.
+const ripple = (y: number, shift: number) =>
+  Array.from({ length: 13 }, (_, i) => `M${760 + shift + i * 120},${y} q14,-6 28,0 t28,0`).join(' ');
+// Small stars: x, y, radius. They keep clear of the sun.
+const stars = [
+  [-380, 298, 1.5], [-379, 443, 2], [-376, 39, 2.6], [-374, 112, 1.5], [-369, 264, 2.6],
+  [-368, 405, 2], [-367, 352, 1.5], [-343, 469, 1.5], [-339, 112, 2.6], [-330, 173, 2.6],
+  [-330, 320, 2], [-326, 497, 2.6], [-321, 287, 1.5], [-312, 242, 2.6], [-309, 457, 2.6],
+  [-304, 54, 2], [-300, 332, 2], [-292, 375, 2], [-276, 347, 2], [-266, 34, 1.5],
+  [-262, 482, 1.5], [-244, 537, 2.6], [-233, 99, 1.5], [-232, 226, 1.5], [-230, 257, 2],
+  [-230, 449, 1.5], [-229, 39, 1.5], [-217, 145, 2], [-209, 488, 1.5], [-182, 76, 1.5],
+  [-180, 132, 1.5], [-174, 515, 2], [-168, 166, 1.5], [-152, 39, 2], [-147, 268, 1.5],
+  [-130, 156, 2], [-122, 247, 2], [-114, 345, 2], [-99, 420, 2], [-89, 389, 2], [-86, 215, 1.5],
+  [-62, 33, 1.5], [-60, 158, 2], [-49, 421, 1.5], [-37, 509, 1.5], [-8, 365, 1.5], [-7, 209, 2],
+  [-6, 328, 2.6], [-4, 129, 1.5], [4, 179, 2], [23, 79, 2], [24, 294, 1.5], [60, 36, 2.6],
+  [62, 382, 2], [73, 330, 1.5], [161, 7, 1.5], [288, 103, 2], [375, 485, 2], [564, 86, 2.6],
+  [636, 69, 2.6], [641, 19, 1.5], [716, 164, 2], [728, 34, 1.5], [863, 9, 2], [919, 33, 2.6],
+  [1106, 26, 2.6], [1151, 6, 2], [1195, 60, 1.5], [1240, 70, 1.5], [1273, 156, 1.5],
+  [1338, 59, 1.5], [1343, 315, 2.6], [1376, 134, 2], [1378, 234, 1.5], [1383, 283, 1.5],
+  [1395, 376, 2.6], [1398, 181, 2], [1436, 257, 2], [1477, 250, 2], [1512, 68, 2],
+  [1516, 301, 2.6], [1543, 161, 2.6], [1550, 61, 1.5], [1573, 30, 1.5], [1574, 295, 1.5],
+  [1584, 394, 2], [1589, 329, 1.5], [1596, 204, 2.6], [1601, 171, 1.5], [1619, 331, 2],
+  [1627, 396, 1.5], [1634, 284, 2.6], [1652, 263, 2], [1658, 344, 2.6], [1679, 375, 1.5],
+  [260, 490, 2], [330, 506, 1.5], [420, 492, 2.4], [480, 482, 1.5], [230, 102, 1.5], [335, 88, 2],
+  [410, 104, 1.5], [525, 92, 2.4], [640, 58, 2], [668, 122, 1.5], [664, 214, 2], [702, 22, 1.5],
+  [745, 126, 2], [862, 18, 1.5], [934, 12, 2], [1118, 14, 2.4], [1196, 62, 1.5], [1262, 120, 2],
+  [1338, 26, 2], [1346, 112, 1.5], [1336, 258, 2.4], [1350, 392, 1.5],
+];
+// These sit behind the name on wide screens, so they are drawn fainter.
+const faintStars = [
+  [104, 22, 1.5], [104, 414, 2.6], [163, 138, 2.6], [188, 461, 1.5], [192, 390, 2],
+  [196, 339, 2.6], [204, 175, 2], [231, 66, 2], [262, 397, 2.6], [298, 61, 1.5], [299, 155, 2],
+  [300, 209, 2], [301, 302, 2], [311, 450, 2], [351, 17, 2], [361, 207, 1.5], [376, 404, 1.5],
+  [403, 20, 2], [404, 164, 1.5], [426, 398, 2], [438, 298, 2], [473, 354, 2.6], [477, 226, 1.5],
+  [493, 50, 2.6], [517, 119, 1.5], [582, 302, 2], [592, 358, 2], [602, 173, 1.5], [646, 339, 2],
+  [660, 118, 2],
+];
+// Narrow screens stack the name above the scene, so the sky carries on upward.
+// The stars get fewer, smaller and fainter toward the top.
+const noise = (n: number) => Math.abs(Math.sin(n * 127.1 + 11.7) * 43758.5453) % 1;
+const highStars = Array.from({ length: 11 * 20 }, (_, i) => {
+  const [col, row] = [i % 20, Math.floor(i / 20)];
+  const rise = row / 10;
+  return {
+    x: Math.round(300 + (col + 0.1 + noise(i) * 0.8) * 70),
+    y: Math.round(-(row + 0.1 + noise(i + 400) * 0.8) * 70),
+    r: 1.4 + noise(i + 800) * (1.3 - rise * 0.8),
+    glow: 1 - rise * 0.55,
+    keep: noise(i + 1200) < 0.85 - rise * 0.5,
+  };
+}).filter((star) => star.keep);
+// Uneven speeds and starting points, so they never blink together.
+const twinkle = (i: number) => `--pace: ${2 + ((i * 7) % 11) * 0.3}s; --offset: -${(i * 13) % 17 * 0.4}s`;
+
+// Fir trees on the two banks: x, ground height, tree height.
+const firs = [
+  [806, 527, 40], [832, 522, 54], [862, 517, 44], [908, 511, 58], [936, 509, 46], [962, 508, 38],
+  [1346, 504, 52], [1372, 502, 40], [1400, 500, 58], [1440, 496, 46], [1500, 492, 56], [1560, 492, 42],
+  [1640, 488, 60], [1720, 486, 46], [1800, 486, 56], [1880, 486, 44],
+];
+const fir = ([x, y, h]: number[]) =>
+  `M${x},${y - h} l${h * 0.17},${h * 0.4} h${-h * 0.08} l${h * 0.17},${h * 0.5} h${-h * 0.52} l${h * 0.17},${-h * 0.5} h${-h * 0.08} Z`;
+---
+
+<svg class={className} viewBox={viewBox} preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+  <circle class="ring" cx="1000" cy="372" r="330" fill="var(--ring-1)"/>
+  <circle class="ring" cx="1000" cy="372" r="272" fill="var(--ring-2)"/>
+  <circle class="ring" cx="1000" cy="372" r="214" fill="var(--ring-3)"/>
+  <circle class="ring" cx="1000" cy="372" r="156" fill="var(--ring-4)"/>
+  <g class="stars">
+    {[...stars, ...faintStars].map(([x, y, r], i) => (
+      <circle class:list={['star', { faint: i >= stars.length }]} cx={x} cy={y} r={r} fill={i % 9 === 4 ? 'var(--accent)' : 'var(--pale)'} style={twinkle(i)} />
+    ))}
+    {highStars.map(({ x, y, r, glow }, i) => (
+      <circle class="star high" cx={x} cy={y} r={r.toFixed(1)} fill={i % 9 === 4 ? 'var(--accent)' : 'var(--pale)'} fill-opacity={glow.toFixed(2)} style={twinkle(i)} />
+    ))}
+    <path class="star" style={twinkle(1)} d="M720,60 Q720,90 738,90 Q720,90 720,120 Q720,90 702,90 Q720,90 720,60 Z" fill="var(--pale)"/>
+    <path class="star" style={twinkle(4)} d="M1288,84 Q1288,106 1301,106 Q1288,106 1288,128 Q1288,106 1275,106 Q1288,106 1288,84 Z" fill="var(--accent)"/>
+    <path class="star" style={twinkle(7)} d="M1168,26 Q1168,36 1174,36 Q1168,36 1168,46 Q1168,36 1162,36 Q1168,36 1168,26 Z" fill="var(--pale)"/>
+    <path class="star" style={twinkle(10)} d="M790,42 Q790,56 798,56 Q790,56 790,70 Q790,56 782,56 Q790,56 790,42 Z" fill="var(--leaf)"/>
+    <path class="star" style={twinkle(13)} d="M600,88 Q600,100 607,100 Q600,100 600,112 Q600,100 593,100 Q600,100 600,88 Z" fill="var(--pale)"/>
+    <path class="star faint" style={twinkle(16)} d="M452,394 Q452,408 460,408 Q452,408 452,422 Q452,408 444,408 Q452,408 452,394 Z" fill="var(--leaf)"/>
+    <path class="star" style={twinkle(19)} d="M60,508 Q60,520 67,520 Q60,520 60,532 Q60,520 53,520 Q60,520 60,508 Z" fill="var(--pale)"/>
+    <path class="star" style={twinkle(22)} d="M1500,102 Q1500,120 1511,120 Q1500,120 1500,138 Q1500,120 1489,120 Q1500,120 1500,102 Z" fill="var(--pale)"/>
+  </g>
+  {/* Mt. Hood from Portland: sharp summit, Illumination Rock on the south side */}
+  <g class="mountain">
+    <path d="M540,570 L700,508 L800,442 L880,362 L938,284 L974,224 L992,198 L1012,188 L1025,197 L1046,234 L1070,266 L1084,258 L1098,284 L1140,332 L1210,392 L1300,446 L1420,508 L1580,570 Z" fill="var(--rock)"/>
+    <path d="M1012,188 L1025,197 L1046,234 L1070,266 L1084,258 L1098,284 L1140,332 L1210,392 L1300,446 L1420,508 L1580,570 L1030,570 L1052,490 L1012,424 L1034,352 L1006,292 L1020,240 Z" fill="var(--rock-shade)"/>
+    <path d="M1012,188 L992,198 L974,224 L938,284 L880,362 L836,406 L878,392 L888,432 L920,378 L938,448 L966,386 L986,456 L1012,424 L1034,352 L1006,292 L1020,240 Z" fill="var(--snow)"/>
+    <path d="M1012,188 L1025,197 L1046,234 L1070,266 L1084,258 L1098,284 L1140,332 L1186,372 L1152,364 L1148,414 L1114,352 L1094,424 L1068,362 L1046,432 L1034,352 L1006,292 L1020,240 Z" fill="var(--snow-shade)"/>
+    <path d="M968,262 L944,340 L966,312 L960,356 L984,300 Z M1000,222 L990,274 L1004,254 Z" fill="var(--rock)"/>
+    <path d="M1070,266 L1084,258 L1098,284 L1090,316 L1080,290 Z M1050,268 L1066,330 L1046,304 Z" fill="var(--rock-shade)"/>
+  </g>
+  <path class="hills" d="M380,640 L560,520 L700,560 L860,480 L1040,548 L1160,566 L1440,540 L2000,500 L2000,640 Z" fill="var(--hills)"/>
+  <clipPath id="river">
+    <path d="M860,640 L960,552 L2000,546 L2000,640 Z"/>
+  </clipPath>
+  <g class="river" clip-path="url(#river)">
+    <path d="M860,546 H2000 V640 H860 Z" fill="var(--river)"/>
+    {[0, 1, 2, 3].map((row) => <path class="flow" d={ripple(560 + row * 12, row * 45)} style={`--pace: ${7 - row}s`} />)}
+  </g>
+  <g class="tower">
+    {[left, right].map((x) => <path d={`M${x - 30},556 H${x + 30} L${x + 34},582 H${x - 34} Z`} fill="var(--footing)" />)}
+    {[left, right].map((x) => (
+      <path
+        transform={`translate(${x} 366)`}
+        fill="var(--bridge)"
+        fill-rule="evenodd"
+        d="M-15,0 L-11,24 H-19 Z M15,0 L19,24 H11 Z M-20,24 H-10 V32 H10 V24 H20 L23,192 H-23 Z M-9,134 V64 Q-8,50 0,40 Q8,50 9,64 V134 Z M-13,192 V174 Q-11,160 0,150 Q11,160 13,174 V192 Z"
+      />
+    ))}
+  </g>
+  <path class="deck" d="M1000,502 H1330 V512 H1000 Z" fill="var(--bridge)"/>
+  <path class="hangers" d={[...hangers.map((x) => `M${x},${cableY(x)} V${deck}`), ...sideHangers].join(' ')} stroke="var(--bridge)" stroke-width="1.5"/>
+  <path
+    class="cable"
+    pathLength="1"
+    d={`M${left - 85},${deck} Q${left - 38},${deck - 28} ${left},${saddle} Q${(left + right) / 2},${2 * dip - saddle} ${right},${saddle} Q${right + 38},${deck - 28} ${right + 85},${deck}`}
+    fill="none"
+    stroke="var(--bridge)"
+    stroke-width="4"
+    stroke-linejoin="round"
+  />
+  <g class="banks">
+    <path d={firs.map(fir).join(' ')} fill="var(--ground)"/>
+    <path d="M430,612 C600,596 720,536 860,514 C930,503 1000,501 1040,504 C1072,508 1090,560 1116,612 Z" fill="var(--bank)"/>
+    <path d="M1240,640 C1268,590 1284,512 1322,504 C1400,492 1560,484 2000,486 L2000,640 Z" fill="var(--bank)"/>
+  </g>
+  <g class="bigfoot">
+    <g transform="translate(973 482) scale(0.48)" fill="var(--night)">
+      <path d="M107,124 L113,122 L122,121 L130,120 L135,122 L141,128 L139,132 L143,142 L138,144 L142,152 L137,153 L139,161 L135,162 L136,171 L132,173 L133,181 L130,184 L134,188 L138,191 L142,194 L143,199 L137,200 L130,201 L122,201 L115,201 L110,200 L108,197 L108,192 L109,186 L105,183 L109,174 L106,171 L108,162 L104,160 L105,151 L101,149 L102,140 L96,139 L100,129 Z M96,150 L97,159 L92,160 L94,169 L91,172 L94,180 L91,184 L92,190 L92,195 L90,200 L85,201 L78,201 L70,201 L63,200 L58,199 L57,195 L61,191 L65,189 L69,185 L66,183 L69,175 L64,173 L66,164 L61,161 L63,153 L60,151 L62,144 L57,142 L61,132 L58,129 L65,122 L70,120 L78,121 L87,122 L93,124 L100,126 L100,131 L103,142 L98,142 Z M104,-6 L109,-2 L111,1 L116,7 L116,11 L121,17 L120,21 L126,30 L123,32 L127,40 L124,41 L130,44 L133,46 L140,49 L143,52 L148,57 L149,61 L155,68 L152,72 L156,81 L152,84 L154,94 L148,96 L149,105 L144,108 L144,117 L140,121 L142,130 L137,131 L137,141 L128,138 L123,145 L115,141 L107,147 L100,142 L93,146 L85,141 L77,147 L72,138 L65,142 L63,133 L59,132 L61,122 L56,120 L57,110 L53,107 L52,98 L46,97 L48,86 L44,83 L48,74 L45,70 L50,62 L51,59 L56,54 L59,50 L65,47 L69,45 L75,43 L74,41 L77,33 L75,31 L79,23 L78,19 L83,12 L83,8 L88,3 L88,-0 L95,-5 L99,-7 Z"/>
+      <path d="M138,50 L145,52 L147,55 L153,60 L154,64 L158,71 L158,76 L163,84 L160,86 L164,93 L161,96 L165,103 L163,105 L166,112 L164,116 L167,124 L165,128 L169,136 L165,138 L168,146 L164,147 L165,156 L159,156 L154,162 L151,153 L147,151 L149,143 L145,141 L148,132 L144,129 L147,121 L143,120 L145,112 L142,111 L143,103 L140,101 L141,94 L136,93 L137,82 L131,80 L133,70 L129,66 L133,58 L131,53 Z M66,74 L67,84 L61,86 L62,95 L58,99 L59,106 L56,108 L59,116 L54,116 L57,125 L52,126 L55,135 L51,138 L54,145 L51,147 L52,155 L46,156 L40,164 L38,153 L33,153 L35,143 L32,141 L35,133 L32,130 L35,122 L34,118 L37,109 L33,108 L38,100 L35,98 L39,91 L37,88 L41,81 L39,78 L44,70 L44,65 L49,59 L50,55 L57,51 L62,49 L66,51 L70,58 L67,61 L70,68 Z" stroke="var(--slate)" stroke-width="2.5"/>
+      <path d="M100,16 Q112,14 115,25 L114,35 Q117,46 109,53 Q100,58 91,53 Q83,46 86,35 L85,25 Q88,14 100,16 Z" fill="var(--slate)"/>
+      <path d="M84,25 Q92,21 100,26 Q108,21 116,25" fill="none" stroke="var(--night)" stroke-width="6"/>
+      <path d="M97,40 h0.1 M103,40 h0.1" stroke="var(--night)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M92,48 Q100,46 108,48" fill="none" stroke="var(--night)" stroke-width="2.5"/>
+      <g class="eyes" fill="var(--accent)">
+        <circle cx="92.5" cy="32" r="4.6"/>
+        <circle cx="107.5" cy="32" r="4.6"/>
+      </g>
+    </g>
+  </g>
+  <path class="ground" d="M-90,640 L-90,616 L300,585 L620,600 L900,566 L1090,582 L1180,604 L1440,598 L2000,590 L2000,640 Z" fill="var(--ground)"/>
+  <g class="camp">
+    <path d="M722,535 L674,598 M954,530 L990,576" stroke="var(--pale)" stroke-width="1.5"/>
+    <path d="M722,535 L790,530 L818,582 L754,592 Z" fill="var(--moss)"/>
+    <path d="M688,597 L722,535 L754,592 Z M718,528 L724,539 M726,528 L720,539" fill="var(--leaf)" stroke="var(--leaf)" stroke-width="2"/>
+    <path d="M708,595 L722,549 L738,593 Z" fill="var(--night)"/>
+    <path d="M904,526 L954,530 L976,576 L928,576 Z" fill="var(--footing)"/>
+    <path d="M880,574 L904,526 L928,576 Z M901,520 L906,529 M907,520 L902,529" fill="var(--pale)" stroke="var(--pale)" stroke-width="2"/>
+    <path d="M895,575 L904,539 L915,576 Z" fill="var(--night)"/>
+    <path d="M806,580 A42,42 0 0 1 890,573 Z" fill="var(--accent)" opacity="0.22"/>
+    <path class="flame" d="M848,530 Q868,552 862,566 Q858,578 848,578 Q836,578 833,565 Q832,554 840,548 Q841,554 845,555 Q850,544 848,530 Z" fill="var(--accent)"/>
+    <path class="flame" d="M849,552 Q858,564 855,571 Q852,578 848,578 Q841,577 841,569 Q842,562 849,552 Z" fill="var(--pale)"/>
+    <path d="M830,574 L866,583 M866,574 L830,583" stroke="var(--slate)" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>
+
+<style>
+  svg {
+    position: absolute;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .ring,
+  .star {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .flow {
+    fill: none;
+    stroke: var(--pale);
+    stroke-width: 2;
+    stroke-linecap: round;
+    animation: flow var(--pace) linear infinite;
+  }
+
+  .star {
+    animation: twinkle var(--pace) ease-in-out var(--offset) infinite alternate;
+  }
+
+  @media (min-width: 1001px) {
+    .high {
+      display: none;
+    }
+
+    .faint {
+      fill-opacity: 0.55;
+    }
+  }
+
+  .eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 4.8s linear infinite;
+  }
+
+  .flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: flicker 1.1s ease-in-out infinite alternate;
+  }
+
+  .flame + .flame {
+    animation-duration: 0.7s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flow,
+    .flame,
+    .eyes,
+    .star {
+      animation: none;
+    }
+  }
+
+  @keyframes twinkle {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.2;
+      transform: scale(0.7);
+    }
+  }
+
+  /* A long stare, one blink, then a quick double blink. */
+  @keyframes blink {
+    0%,
+    43%,
+    47%,
+    86%,
+    90%,
+    94%,
+    100% {
+      transform: none;
+    }
+    45%,
+    88%,
+    92% {
+      transform: scaleY(0.08);
+    }
+  }
+
+  @keyframes flicker {
+    from {
+      transform: scale(0.94, 1.06) skewX(-3deg);
+    }
+    to {
+      transform: scale(1.05, 0.9) skewX(4deg);
+    }
+  }
+
+  @keyframes flow {
+    to {
+      transform: translateX(-120px);
+    }
+  }
+
+  /* The opening, about three seconds. Everything animates from hidden to the
+     finished drawing, so ending early just shows the finished drawing. */
+  :global([data-intro]) .ground {
+    animation: rise 0.5s ease-out both;
+    --from: 90px;
+  }
+
+  :global([data-intro]) .ring {
+    animation: grow 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.12) 0.1s both;
+  }
+
+  :global([data-intro]) .ring:nth-child(2) {
+    animation-delay: 0.22s;
+  }
+
+  :global([data-intro]) .ring:nth-child(3) {
+    animation-delay: 0.34s;
+  }
+
+  :global([data-intro]) .ring:nth-child(4) {
+    animation-delay: 0.46s;
+  }
+
+  :global([data-intro]) .mountain {
+    animation: rise 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.6s both;
+    --from: 480px;
+  }
+
+  :global([data-intro]) .hills {
+    animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s both;
+    --from: 170px;
+  }
+
+  :global([data-intro]) .river {
+    animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.7s both;
+    --from: 120px;
+  }
+
+  :global([data-intro]) .banks {
+    animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.9s both;
+    --from: 210px;
+  }
+
+  :global([data-intro]) .camp {
+    animation: rise 0.5s ease-out 1.5s both;
+    --from: 130px;
+  }
+
+  :global([data-intro]) .tower {
+    animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 1.3s both;
+    --from: 290px;
+  }
+
+  :global([data-intro]) .deck {
+    animation: rise 0.5s ease-out 1.6s both;
+    --from: 150px;
+  }
+
+  :global([data-intro]) .cable {
+    stroke-dasharray: 1;
+    animation: draw 0.7s ease-in-out 2s both;
+  }
+
+  :global([data-intro]) .hangers {
+    animation: appear 0.3s linear 2.5s both;
+  }
+
+  :global([data-intro]) .bigfoot {
+    animation: rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) 2.1s both;
+    --from: 120px;
+  }
+
+  :global([data-intro]) .stars {
+    animation: appear 0.8s ease-out both;
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(var(--from));
+    }
+  }
+
+  @keyframes grow {
+    from {
+      transform: scale(0);
+    }
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => !data.draft);
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<Base title={`${project.data.name} — Kyle Rose`} description={project.data.blurb}>
+  <h1>{project.data.name}</h1>
+  <p class="date">{project.data.category}</p>
+  {project.data.blurb && <p class="blurb">{project.data.blurb}</p>}
+  {project.data.link && <p><a href={project.data.link}>Visit {project.data.name}</a></p>}
+  <article class="prose">
+    <Content />
+  </article>
+  <p class="back"><a href="/projects/">All projects</a></p>
+</Base>
+
+<style>
+  h1 {
+    font-size: clamp(34px, 4.6vw, 56px);
+    line-height: 1.12;
+  }
+
+  .date {
+    margin-top: 14px;
+  }
+
+  .blurb {
+    max-width: 32em;
+    font-size: 24px;
+    line-height: 1.45;
+  }
+
+  .prose {
+    margin-top: 44px;
+  }
+
+  .back {
+    margin: 56px 0 0;
+    font-weight: 500;
+  }
+</style>
