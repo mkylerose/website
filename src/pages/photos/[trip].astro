@@ -19,7 +19,7 @@ const photos = await Promise.all(
 );
 ---
 
-<Base title={`${trip.name} — Kyle Rose`} description={`Photos from ${trip.name} by Kyle Rose.`}>
+<Base title={`${trip.name} — Kyle Rose`} description={`Photos from ${trip.name} by Kyle Rose.`} gallery>
   <PosterHeading slot="poster" title={trip.name} note={countPhotos(trip)}>
     {trip.art ? (
       <TripArt name={trip.art} wide />
@@ -89,8 +89,8 @@ const photos = await Promise.all(
     max-height: none;
     padding: 20px;
     border: 0;
-    background: var(--night);
-    color: var(--pale);
+    background: var(--gallery);
+    color: var(--gallery-text);
   }
 
   dialog[open] {
@@ -134,7 +134,7 @@ const photos = await Promise.all(
   button {
     min-height: 44px;
     padding: 6px 18px;
-    border: 2px solid var(--pale);
+    border: 2px solid currentColor;
     background: none;
     color: inherit;
     font: inherit;

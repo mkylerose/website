@@ -32,6 +32,10 @@
   --footing: #9db8a0;
   --bank: #536f66;
 
+  /* Behind photos: plain gray, so it never tints their colors */
+  --gallery: #1c1c1c;
+  --gallery-text: #e6e6e6;
+
   --stripes: var(--night) 25%, var(--indigo) 25% 50%, var(--accent) 50% 75%, var(--leaf) 75%;
 
   --display: 'Bowlby One', Impact, sans-serif;
@@ -69,6 +73,11 @@ body {
   font: 400 20px/1.55 var(--text);
 }
 
+body.gallery {
+  background: var(--gallery);
+  color: var(--gallery-text);
+}
+
 h1,
 h2,
 h3,
@@ -90,7 +99,7 @@ a {
   outline-offset: 4px;
 }
 
-.poster :focus-visible {
+:is(.poster, .gallery) :focus-visible {
   outline-color: var(--leaf);
 }
 
