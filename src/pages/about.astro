@@ -6,25 +6,27 @@ import photo from '../assets/kyle.jpg';
 ---
 
 <Base title="About — Kyle Rose" description="Who Kyle Rose is and how he got here." banner="About">
-  <Image
-    class="photo"
-    src={photo}
-    alt="Kyle in a museum, eyeing a tall glass case labelled sperm whale."
-    widths={[320, 640, 960]}
-    sizes="(max-width: 760px) 92vw, 320px"
-    loading="eager"
-  />
-  <article class="prose">
-    <Content />
-  </article>
+  <div class="about">
+    <Image
+      class="portrait"
+      src={photo}
+      alt="Kyle in a museum, eyeing a tall glass case labelled sperm whale."
+      widths={[320, 640, 960]}
+      sizes="(max-width: 760px) 92vw, 340px"
+      loading="eager"
+    />
+    <article class="prose">
+      <Content />
+    </article>
+  </div>
 </Base>
 
 <style>
-  .photo {
+  .portrait {
     float: right;
-    width: 320px;
+    width: 340px;
     height: auto;
-    margin: 8px 0 32px 48px;
+    margin: 8px 0 48px 56px;
   }
 
   .prose {
@@ -32,15 +34,57 @@ import photo from '../assets/kyle.jpg';
   }
 
   .prose > :global(*) {
-    max-width: 34em;
+    max-width: 32em;
+  }
+
+  /* The first paragraph of about.md is the introduction. */
+  .prose > :global(p:first-child) {
+    max-width: none;
+    margin-top: 0;
+    font-size: clamp(28px, 3vw, 38px);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  /* Pictures on neighboring lines in about.md sit side by side. */
+  .prose > :global(p:has(> img)) {
+    clear: both;
+    display: flex;
+    gap: 20px;
+    max-width: none;
+    margin-block: 56px;
+  }
+
+  .prose > :global(p > img) {
+    flex: 1;
+    width: 0;
+    height: 420px;
+    margin: 0;
+    object-fit: cover;
+  }
+
+  .prose > :global(p > img + img) {
+    flex: 1.7;
   }
 
   @media (max-width: 760px) {
-    .photo {
+    .portrait {
       float: none;
       display: block;
       width: 100%;
       margin: 0 0 32px;
+    }
+
+    .prose > :global(p:has(> img)) {
+      flex-direction: column;
+      gap: 10px;
+      margin-block: 40px;
+    }
+
+    .prose > :global(p > img) {
+      flex: none;
+      width: 100%;
+      height: auto;
     }
   }
 </style>
